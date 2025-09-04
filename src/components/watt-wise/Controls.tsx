@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState } from "react";
+import React from "react";
 
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Label } from "@/components/ui/label";
@@ -18,34 +18,30 @@ interface ControlsProps {
 export function Controls({ tariff, setTariff }: ControlsProps) {
 
   return (
-    <>
-      <div className="space-y-8">
-        <Card>
-          <CardHeader>
-            <CardTitle>Settings</CardTitle>
-            <CardDescription>Manage your energy cost settings.</CardDescription>
-          </CardHeader>
-          <CardContent>
-            <div className="space-y-4">
-              <div className="space-y-2">
-                <Label htmlFor="tariff">Energy Tariff ($ / kWh)</Label>
-                <Input
-                  id="tariff"
-                  type="number"
-                  value={tariff}
-                  onChange={(e) => setTariff(parseFloat(e.target.value) || 0)}
-                  step="0.01"
-                  min="0"
-                  placeholder="e.g. 0.13"
-                />
-                <p className="text-sm text-muted-foreground">
-                  This is the price you pay per kilowatt-hour of electricity.
-                </p>
-              </div>
-            </div>
-          </CardContent>
-        </Card>
-      </div>
-    </>
+    <Card className="h-full">
+      <CardHeader>
+        <CardTitle>Configurações</CardTitle>
+        <CardDescription>Gerencie suas configurações de custo de energia.</CardDescription>
+      </CardHeader>
+      <CardContent>
+        <div className="space-y-4">
+          <div className="space-y-2">
+            <Label htmlFor="tariff">Tarifa de Energia (R$ / kWh)</Label>
+            <Input
+              id="tariff"
+              type="number"
+              value={tariff}
+              onChange={(e) => setTariff(parseFloat(e.target.value) || 0)}
+              step="0.01"
+              min="0"
+              placeholder="e.g. 0.13"
+            />
+            <p className="text-sm text-muted-foreground">
+              Este é o preço que você paga por kilowatt-hora de eletricidade.
+            </p>
+          </div>
+        </div>
+      </CardContent>
+    </Card>
   );
 }

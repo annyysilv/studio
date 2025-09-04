@@ -8,6 +8,13 @@ import { Controls } from "@/components/watt-wise/Controls";
 import { Toaster } from "@/components/ui/toaster";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Logo } from "@/components/icons";
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card";
 
 export default function Home() {
   const {
@@ -31,19 +38,11 @@ export default function Home() {
   return (
     <>
       <div className="flex min-h-screen w-full flex-col bg-background">
-        <Header totalMonthlyCost={calculations.totalMonthlyCost} />
+        <Header />
         <main className="flex-1 p-4 md:p-8">
           <div className="grid gap-8">
-            <Dashboard calculations={calculations} />
             <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
-              <div className="lg:col-span-2">
-                <FloorPlan
-                  rooms={rooms}
-                  appliances={appliances}
-                  actions={actions}
-                />
-              </div>
-              <div>
+               <div className="lg:col-span-2">
                 <Controls
                   tariff={tariff}
                   setTariff={actions.setTariff}
@@ -51,7 +50,28 @@ export default function Home() {
                   appliances={appliances}
                 />
               </div>
+               <Card>
+                <CardHeader>
+                  <CardTitle>Custo Mensal Total</CardTitle>
+                   <CardDescription>
+                    O custo total estimado com base no seu consumo.
+                  </CardDescription>
+                </CardHeader>
+                <CardContent className="flex items-center justify-center p-6">
+                  <div className="text-5xl font-bold text-primary">
+                    ${calculations.totalMonthlyCost.toFixed(2)}
+                  </div>
+                </CardContent>
+              </Card>
             </div>
+
+            <Dashboard calculations={calculations} />
+
+            <FloorPlan
+              rooms={rooms}
+              appliances={appliances}
+              actions={actions}
+            />
           </div>
         </main>
       </div>
