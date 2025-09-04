@@ -37,8 +37,8 @@ import {
   AlertDialogTitle,
   AlertDialogTrigger,
 } from "@/components/ui/alert-dialog";
-import { Input } from "@/components/ui/input";
 import { ApplianceDialog } from "./ApplianceDialog";
+import { RoomDialog } from "./RoomDialog";
 
 interface FloorPlanProps {
   rooms: Room[];
@@ -65,17 +65,15 @@ const applianceIcons: Record<
 };
 
 export function FloorPlan({ rooms, appliances, actions }: FloorPlanProps) {
-  const [newRoomName, setNewRoomName] = useState("");
+  const [isRoomDialogOpen, setIsRoomDialogOpen] = useState(false);
   const [applianceState, setApplianceState] = useState<ApplianceState>({
     isOpen: false,
     roomId: null,
   });
 
-  const handleAddRoom = () => {
-    if (newRoomName.trim()) {
-      actions.addRoom(newRoomName);
-      setNewRoomName("");
-    }
+  const handleAddRoom = (name: string) => {
+    actions.addRoom(name);
+    setIsRoomDialogOpen(false);
   };
 
   const openApplianceDialog = (roomId: string, appliance?: Appliance) => {
@@ -203,20 +201,18 @@ export function FloorPlan({ rooms, appliances, actions }: FloorPlanProps) {
           </div>
         </CardContent>
         <CardFooter>
-          <div className="flex w-full max-w-sm items-center space-x-2">
-            <Input
-              type="text"
-              placeholder="New Room Name (e.g. Kitchen)"
-              value={newRoomName}
-              onChange={(e) => setNewRoomName(e.target.value)}
-              onKeyDown={(e) => e.key === "Enter" && handleAddRoom()}
-            />
-            <Button onClick={handleAddRoom}>
+           <Button onClick={() => setIsRoomDialogOpen(true)}>
               <PlusCircle className="mr-2 h-4 w-4"/> Add Room
             </Button>
-          </div>
         </CardFooter>
       </Card>
+
+      <RoomDialog 
+        isOpen={isRoomDialogOpen}
+        setIsOpen={setIsRoomDialogOpen}
+        onSubmit={handleAddRoom}
+      />
+
       {applianceState.roomId && (
         <ApplianceDialog
           isOpen={applianceState.isOpen}
