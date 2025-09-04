@@ -1,13 +1,12 @@
 "use client";
 
+import { Pie, PieChart, ResponsiveContainer, Tooltip, Cell } from "recharts";
 import {
   Bar,
   BarChart,
   CartesianGrid,
-  ResponsiveContainer,
   XAxis,
   YAxis,
-  Tooltip,
 } from "recharts";
 import {
   Card,
@@ -21,21 +20,33 @@ import {
   ChartTooltipContent,
 } from "@/components/ui/chart";
 import type { WattWiseCalculations } from "@/hooks/use-watt-wise";
+import { useMemo } from "react";
 
 interface ConsumptionChartsProps {
   calculations: WattWiseCalculations;
 }
 
 export function ConsumptionCharts({ calculations }: ConsumptionChartsProps) {
-  const chartConfig = {
-    cost: {
-      label: "Cost ($)",
-      color: "hsl(var(--primary))",
-    },
-  };
+  const chartConfig = useMemo(() => {
+    const config: any = {
+       cost: {
+        label: "Cost ($)",
+        color: "hsl(var(--primary))",
+      },
+    };
+    calculations.costByAppliance.forEach((item, index) => {
+      config[item.name] = {
+        label: item.name,
+        color: `hsl(var(--chart-${(index % 5) + 1}))`,
+      };
+    });
+    return config;
+  }, [calculations.costByAppliance]);
 
-  const formatCurrency = (value: number) =>
-    `$${value.toFixed(2)}`;
+
+  const formatCurrency = (value: number) => `$${value.toFixed(2)}`;
+
+  const pieData = calculations.costByAppliance.filter(app => app.cost > 0);
 
   return (
     <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
@@ -46,29 +57,68 @@ export function ConsumptionCharts({ calculations }: ConsumptionChartsProps) {
             Monthly cost breakdown for each appliance.
           </CardDescription>
         </CardHeader>
-        <CardContent>
-          <ChartContainer config={chartConfig} className="h-[250px] w-full">
+        <CardContent className="flex items-center justify-center">
+          <ChartContainer
+            config={chartConfig}
+            className="mx-auto aspect-square h-[250px]"
+          >
             <ResponsiveContainer width="100%" height="100%">
-              <BarChart
-                data={calculations.costByAppliance}
-                layout="vertical"
-                margin={{ right: 10, left: -20 }}
-              >
-                <CartesianGrid strokeDasharray="3 3" horizontal={false} />
-                <XAxis type="number" dataKey="cost" tickFormatter={formatCurrency} />
-                <YAxis
-                  dataKey="name"
-                  type="category"
-                  tickLine={false}
-                  axisLine={false}
-                  width={100}
-                />
+              <PieChart>
                 <Tooltip
                   cursor={{ fill: "hsl(var(--muted))" }}
-                  content={<ChartTooltipContent formatter={formatCurrency} />}
+                  content={<ChartTooltipContent 
+                    hideLabel 
+                    formatter={(value, name) => `${name}: ${formatCurrency(value as number)}`}
+                  />}
                 />
-                <Bar dataKey="cost" fill="var(--color-cost)" radius={4} />
-              </BarChart>
+                <Pie
+                  data={pieData}
+                  dataKey="cost"
+                  nameKey="name"
+                  cx="50%"
+                  cy="50%"
+                  outerRadius={100}
+                  innerRadius={60}
+                  labelLine={false}
+                  label={({
+                    cx,
+                    cy,
+                    midAngle,
+                    innerRadius,
+                    outerRadius,
+                    value,
+                    index,
+                  }) => {
+                    const RADIAN = Math.PI / 180;
+                    const radius =
+                      innerRadius + (outerRadius - innerRadius) * 0.5;
+                    const x = cx + radius * Math.cos(-midAngle * RADIAN);
+                    const y = cy + radius * Math.sin(-midAngle * RADIAN);
+
+                    if( (value / calculations.totalMonthlyCost) < 0.05) return null;
+
+                    return (
+                      <text
+                        x={x}
+                        y={y}
+                        fill="hsl(var(--primary-foreground))"
+                        textAnchor={x > cx ? "start" : "end"}
+                        dominantBaseline="central"
+                        className="text-xs font-bold"
+                      >
+                        {`${((value / calculations.totalMonthlyCost) * 100).toFixed(0)}%`}
+                      </text>
+                    );
+                  }}
+                >
+                  {pieData.map((entry, index) => (
+                    <Cell
+                      key={`cell-${index}`}
+                      fill={`hsl(var(--chart-${(index % 5) + 1}))`}
+                    />
+                  ))}
+                </Pie>
+              </PieChart>
             </ResponsiveContainer>
           </ChartContainer>
         </CardContent>
@@ -83,7 +133,10 @@ export function ConsumptionCharts({ calculations }: ConsumptionChartsProps) {
         <CardContent>
           <ChartContainer config={chartConfig} className="h-[250px] w-full">
             <ResponsiveContainer width="100%" height="100%">
-              <BarChart data={calculations.costByRoom} margin={{ top: 5, right: 10, left: -10, bottom: 5 }} >
+              <BarChart
+                data={calculations.costByRoom}
+                margin={{ top: 5, right: 10, left: -10, bottom: 5 }}
+              >
                 <CartesianGrid strokeDasharray="3 3" vertical={false} />
                 <XAxis dataKey="name" />
                 <YAxis tickFormatter={formatCurrency} />
