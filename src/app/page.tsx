@@ -41,19 +41,17 @@ export default function Home() {
         <Header />
         <main className="flex-1 p-4 md:p-8">
           <div className="grid gap-8">
-            <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
-               <div className="lg:col-span-2">
-                <Controls
-                  tariff={tariff}
-                  setTariff={actions.setTariff}
-                  calculations={calculations}
-                  appliances={appliances}
-                />
-              </div>
-               <Card>
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
+              <Controls
+                tariff={tariff}
+                setTariff={actions.setTariff}
+                calculations={calculations}
+                appliances={appliances}
+              />
+              <Card>
                 <CardHeader>
                   <CardTitle>Custo Mensal Total</CardTitle>
-                   <CardDescription>
+                  <CardDescription>
                     O custo total estimado com base no seu consumo.
                   </CardDescription>
                 </CardHeader>
