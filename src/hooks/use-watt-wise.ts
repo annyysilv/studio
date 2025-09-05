@@ -32,7 +32,7 @@ export function useWattWise() {
   const [loading, setLoading] = useState(true);
   const [rooms, setRooms] = useState<Room[]>([]);
   const [appliances, setAppliances] = useState<Appliance[]>([]);
-  const [tariff, setTariff] = useState<number>(0.13); // Default tariff
+  const [tariff, setTariff] = useState<number>(0.75); // Default tariff for Brazil
 
   useEffect(() => {
     try {
@@ -45,13 +45,13 @@ export function useWattWise() {
         } = JSON.parse(storedState);
         setRooms(loadedRooms || []);
         setAppliances(loadedAppliances || []);
-        setTariff(loadedTariff || 0.13);
+        setTariff(loadedTariff || 0.75);
       }
     } catch (error) {
-      console.error("Failed to load state from localStorage", error);
+      console.error("Falha ao carregar o estado do localStorage", error);
       toast({
-        title: "Could not load data",
-        description: "There was an issue loading your saved data.",
+        title: "Não foi possível carregar os dados",
+        description: "Houve um problema ao carregar seus dados salvos.",
         variant: "destructive",
       });
     } finally {
@@ -65,10 +65,10 @@ export function useWattWise() {
         const stateToSave = JSON.stringify({ rooms, appliances, tariff });
         localStorage.setItem(LOCAL_STORAGE_KEY, stateToSave);
       } catch (error) {
-        console.error("Failed to save state to localStorage", error);
+        console.error("Falha ao salvar o estado no localStorage", error);
         toast({
-          title: "Could not save data",
-          description: "There was an issue saving your data.",
+          title: "Não foi possível salvar os dados",
+          description: "Houve um problema ao salvar seus dados.",
           variant: "destructive",
         });
       }
@@ -78,14 +78,14 @@ export function useWattWise() {
   const addRoom = useCallback((name: string) => {
     const newRoom: Room = { id: crypto.randomUUID(), name };
     setRooms((prev) => [...prev, newRoom]);
-    toast({ title: "Room added", description: `"${name}" has been created.` });
+    toast({ title: "Cômodo adicionado", description: `"${name}" foi criado.` });
   }, [toast]);
 
   const deleteRoom = useCallback((id: string) => {
     const roomName = rooms.find(r => r.id === id)?.name;
     setRooms((prev) => prev.filter((room) => room.id !== id));
     setAppliances((prev) => prev.filter((app) => app.roomId !== id));
-     toast({ title: "Room deleted", description: `"${roomName}" and its appliances have been removed.`, variant: 'destructive'});
+     toast({ title: "Cômodo excluído", description: `"${roomName}" e seus eletrodomésticos foram removidos.`, variant: 'destructive'});
   }, [rooms, toast]);
 
   const addAppliance = useCallback(
@@ -96,7 +96,7 @@ export function useWattWise() {
         roomId,
       };
       setAppliances((prev) => [...prev, newAppliance]);
-       toast({ title: "Appliance added", description: `"${appliance.name}" has been added.` });
+       toast({ title: "Eletrodoméstico adicionado", description: `"${appliance.name}" foi adicionado.` });
     },
     [toast]
   );
@@ -106,7 +106,7 @@ export function useWattWise() {
       setAppliances((prev) =>
         prev.map((app) => (app.id === id ? { ...app, ...updates } : app))
       );
-      toast({ title: "Appliance updated", description: `"${updates.name}" has been updated.` });
+      toast({ title: "Eletrodoméstico atualizado", description: `"${updates.name}" foi atualizado.` });
     },
     [toast]
   );
@@ -114,7 +114,7 @@ export function useWattWise() {
   const deleteAppliance = useCallback((id: string) => {
     const appName = appliances.find(a => a.id === id)?.name;
     setAppliances((prev) => prev.filter((app) => app.id !== id));
-    toast({ title: "Appliance removed", description: `"${appName}" has been removed.`, variant: 'destructive' });
+    toast({ title: "Eletrodoméstico removido", description: `"${appName}" foi removido.`, variant: 'destructive' });
   }, [appliances, toast]);
 
   const calculations = useMemo<WattWiseCalculations>(() => {

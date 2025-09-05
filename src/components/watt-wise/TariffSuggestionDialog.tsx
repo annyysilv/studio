@@ -40,15 +40,15 @@ export function TariffSuggestionDialog({
 
   const generateApplianceUsageSummary = (): string => {
     if (appliances.length === 0) {
-      return "No appliances added.";
+      return "Nenhum eletrodoméstico adicionado.";
     }
     const summary = appliances
       .map(
         (app) =>
-          `${app.name} (${app.power}W) used for ${app.dailyHours} hours/day`
+          `${app.name} (${app.power}W) usado por ${app.dailyHours} horas/dia`
       )
       .join(", ");
-    return `Appliances include: ${summary}.`;
+    return `Os eletrodomésticos incluem: ${summary}.`;
   };
 
   const handleSubmit = async () => {
@@ -58,7 +58,7 @@ export function TariffSuggestionDialog({
 
     try {
       if (!location) {
-        throw new Error("Location is required.");
+        throw new Error("A localização é obrigatória.");
       }
       const applianceUsage = generateApplianceUsageSummary();
       const response = await suggestOptimalTariff({
@@ -68,7 +68,7 @@ export function TariffSuggestionDialog({
       });
       setResult(response);
     } catch (e: any) {
-      setError(e.message || "An unexpected error occurred.");
+      setError(e.message || "Ocorreu um erro inesperado.");
     } finally {
       setLoading(false);
     }
@@ -89,20 +89,19 @@ export function TariffSuggestionDialog({
     <Dialog open={isOpen} onOpenChange={handleClose}>
       <DialogContent className="sm:max-w-md">
         <DialogHeader>
-          <DialogTitle>AI Tariff Advisor</DialogTitle>
+          <DialogTitle>Consultor de Tarifas IA</DialogTitle>
           <DialogDescription>
-            Let our AI find a better energy tariff for you. Please provide your
-            location.
+            Deixe nossa IA encontrar uma tarifa de energia melhor para você. Por favor, informe sua localização.
           </DialogDescription>
         </DialogHeader>
 
         {!result && (
           <div className="space-y-4 py-4">
             <div className="grid items-center gap-1.5">
-              <Label htmlFor="location">City, State (e.g., Austin, TX)</Label>
+              <Label htmlFor="location">Cidade, Estado (Ex: São Paulo, SP)</Label>
               <Input
                 id="location"
-                placeholder="Enter your location"
+                placeholder="Digite sua localização"
                 value={location}
                 onChange={(e) => setLocation(e.target.value)}
                 disabled={loading}
@@ -114,7 +113,7 @@ export function TariffSuggestionDialog({
         {error && (
           <Alert variant="destructive">
             <AlertTriangle className="h-4 w-4" />
-            <AlertTitle>Error</AlertTitle>
+            <AlertTitle>Erro</AlertTitle>
             <AlertDescription>{error}</AlertDescription>
           </Alert>
         )}
@@ -122,17 +121,17 @@ export function TariffSuggestionDialog({
         {result && (
           <Alert>
             <Lightbulb className="h-4 w-4" />
-            <AlertTitle>Recommendation</AlertTitle>
+            <AlertTitle>Recomendação</AlertTitle>
             <AlertDescription>
               <div className="space-y-2">
                 <p>
-                  Suggested Tariff:{" "}
+                  Tarifa Sugerida:{" "}
                   <strong className="text-primary">
-                    ${result.suggestedTariff.toFixed(4)} / kWh
+                    R$ {result.suggestedTariff.toFixed(4)} / kWh
                   </strong>
                 </p>
                 <p>
-                  <strong>Reasoning:</strong> {result.reasoning}
+                  <strong>Justificativa:</strong> {result.reasoning}
                 </p>
               </div>
             </AlertDescription>
@@ -141,12 +140,12 @@ export function TariffSuggestionDialog({
 
         <DialogFooter>
           <Button variant="outline" onClick={handleClose}>
-            {result ? 'Close' : 'Cancel'}
+            {result ? 'Fechar' : 'Cancelar'}
           </Button>
           {!result && (
             <Button onClick={handleSubmit} disabled={loading || !location}>
               {loading && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
-              Get Suggestion
+              Obter Sugestão
             </Button>
           )}
         </DialogFooter>

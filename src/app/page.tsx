@@ -6,7 +6,6 @@ import { Dashboard } from "@/components/watt-wise/Dashboard";
 import { FloorPlan } from "@/components/watt-wise/FloorPlan";
 import { Controls } from "@/components/watt-wise/Controls";
 import { Toaster } from "@/components/ui/toaster";
-import { Skeleton } from "@/components/ui/skeleton";
 import { Logo } from "@/components/icons";
 import {
   Card,
@@ -30,7 +29,7 @@ export default function Home() {
     return (
       <div className="flex h-screen w-full flex-col items-center justify-center bg-background gap-4">
         <Logo className="h-16 w-16 text-primary animate-pulse" />
-        <p className="text-muted-foreground">Loading your energy profile...</p>
+        <p className="text-muted-foreground">Carregando seu perfil de energia...</p>
       </div>
     );
   }
@@ -57,7 +56,7 @@ export default function Home() {
                 </CardHeader>
                 <CardContent className="flex items-center justify-center p-6">
                   <div className="text-5xl font-bold text-primary">
-                    ${calculations.totalMonthlyCost.toFixed(2)}
+                    R$ {calculations.totalMonthlyCost.toFixed(2)}
                   </div>
                 </CardContent>
               </Card>

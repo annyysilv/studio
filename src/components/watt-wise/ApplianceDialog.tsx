@@ -11,7 +11,6 @@ import {
   Thermometer,
   Plug,
 } from "lucide-react";
-import type { UseFormReturn } from "react-hook-form";
 
 import { Button } from "@/components/ui/button";
 import {
@@ -46,24 +45,24 @@ const applianceIcons: {
   label: string;
   icon: React.ComponentType<{ className?: string }>;
 }[] = [
-  { value: "plug", label: "General", icon: Plug },
-  { value: "lightbulb", label: "Lightbulb", icon: Lightbulb },
+  { value: "plug", label: "Geral", icon: Plug },
+  { value: "lightbulb", label: "Lâmpada", icon: Lightbulb },
   { value: "tv", label: "TV", icon: Tv },
-  { value: "refrigerator", label: "Refrigerator", icon: Refrigerator },
-  { value: "wind", label: "Fan / AC", icon: Wind },
-  { value: "thermometer", label: "Heater", icon: Thermometer },
+  { value: "refrigerator", label: "Geladeira", icon: Refrigerator },
+  { value: "wind", label: "Ventilador / Ar Cond.", icon: Wind },
+  { value: "thermometer", label: "Aquecedor", icon: Thermometer },
 ];
 
 const formSchema = z.object({
-  name: z.string().min(2, "Name must be at least 2 characters."),
+  name: z.string().min(2, "O nome deve ter pelo menos 2 caracteres."),
   power: z.coerce
     .number()
-    .min(1, "Power must be greater than 0.")
-    .int("Power must be a whole number."),
+    .min(1, "A potência deve ser maior que 0.")
+    .int("A potência deve ser um número inteiro."),
   dailyHours: z.coerce
     .number()
-    .min(0, "Hours must be positive.")
-    .max(24, "Cannot exceed 24 hours."),
+    .min(0, "As horas devem ser um número positivo.")
+    .max(24, "Não pode exceder 24 horas."),
   icon: z.enum([
     "lightbulb",
     "tv",
@@ -89,7 +88,6 @@ export function ApplianceDialog({
   setIsOpen,
   onSubmit,
   appliance,
-  roomId,
 }: ApplianceDialogProps) {
   const form = useForm<ApplianceFormValues>({
     resolver: zodResolver(formSchema),
@@ -118,10 +116,10 @@ export function ApplianceDialog({
       <DialogContent className="sm:max-w-[425px]">
         <DialogHeader>
           <DialogTitle>
-            {appliance ? "Edit Appliance" : "Add Appliance"}
+            {appliance ? "Editar Eletrodoméstico" : "Adicionar Eletrodoméstico"}
           </DialogTitle>
           <DialogDescription>
-            Enter the details of the appliance. Click save when you're done.
+            Insira os detalhes do eletrodoméstico. Clique em salvar quando terminar.
           </DialogDescription>
         </DialogHeader>
         <Form {...form}>
@@ -134,9 +132,9 @@ export function ApplianceDialog({
               name="name"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Appliance Name</FormLabel>
+                  <FormLabel>Nome do Eletrodoméstico</FormLabel>
                   <FormControl>
-                    <Input placeholder="e.g. Living Room TV" {...field} />
+                    <Input placeholder="Ex: TV da Sala" {...field} />
                   </FormControl>
                   <FormMessage />
                 </FormItem>
@@ -148,9 +146,9 @@ export function ApplianceDialog({
                 name="power"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Power (Watts)</FormLabel>
+                    <FormLabel>Potência (Watts)</FormLabel>
                     <FormControl>
-                      <Input type="number" placeholder="e.g. 150" {...field} />
+                      <Input type="number" placeholder="Ex: 150" {...field} />
                     </FormControl>
                     <FormMessage />
                   </FormItem>
@@ -161,9 +159,9 @@ export function ApplianceDialog({
                 name="dailyHours"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Usage (Hours/Day)</FormLabel>
+                    <FormLabel>Uso (Horas/Dia)</FormLabel>
                     <FormControl>
-                      <Input type="number" placeholder="e.g. 4" {...field} />
+                      <Input type="number" placeholder="Ex: 4" {...field} />
                     </FormControl>
                     <FormMessage />
                   </FormItem>
@@ -175,14 +173,14 @@ export function ApplianceDialog({
               name="icon"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Icon</FormLabel>
+                  <FormLabel>Ícone</FormLabel>
                   <Select
                     onValueChange={field.onChange}
                     defaultValue={field.value}
                   >
                     <FormControl>
                       <SelectTrigger>
-                        <SelectValue placeholder="Select an icon" />
+                        <SelectValue placeholder="Selecione um ícone" />
                       </SelectTrigger>
                     </FormControl>
                     <SelectContent>
@@ -202,7 +200,7 @@ export function ApplianceDialog({
             />
             <DialogFooter>
               <Button type="submit">
-                {appliance ? "Save Changes" : "Add Appliance"}
+                {appliance ? "Salvar Alterações" : "Adicionar"}
               </Button>
             </DialogFooter>
           </form>

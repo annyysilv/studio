@@ -25,7 +25,7 @@ export function RoomDialog({ isOpen, setIsOpen, onSubmit }: RoomDialogProps) {
 
   const handleSubmit = () => {
     if (name.trim().length < 2) {
-      setError("Name must be at least 2 characters.");
+      setError("O nome deve ter pelo menos 2 caracteres.");
       return;
     }
     onSubmit(name);
@@ -45,15 +45,15 @@ export function RoomDialog({ isOpen, setIsOpen, onSubmit }: RoomDialogProps) {
     <Dialog open={isOpen} onOpenChange={handleClose}>
       <DialogContent className="sm:max-w-[425px]">
         <DialogHeader>
-          <DialogTitle>Add New Room</DialogTitle>
+          <DialogTitle>Adicionar Novo Cômodo</DialogTitle>
           <DialogDescription>
-            Enter a name for your new room. Click save when you're done.
+            Digite um nome para o seu novo cômodo. Clique em salvar quando terminar.
           </DialogDescription>
         </DialogHeader>
         <div className="grid gap-4 py-4">
           <div className="grid grid-cols-4 items-center gap-4">
             <Label htmlFor="name" className="text-right">
-              Name
+              Nome
             </Label>
             <Input
               id="name"
@@ -69,8 +69,8 @@ export function RoomDialog({ isOpen, setIsOpen, onSubmit }: RoomDialogProps) {
           {error && <p className="col-span-4 text-red-500 text-sm text-center">{error}</p>}
         </div>
         <DialogFooter>
-          <Button type="button" variant="outline" onClick={handleClose}>Cancel</Button>
-          <Button type="submit" onClick={handleSubmit}>Save Room</Button>
+          <Button type="button" variant="outline" onClick={handleClose}>Cancelar</Button>
+          <Button type="submit" onClick={handleSubmit}>Salvar Cômodo</Button>
         </DialogFooter>
       </DialogContent>
     </Dialog>

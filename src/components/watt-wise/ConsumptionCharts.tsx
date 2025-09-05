@@ -30,7 +30,7 @@ export function ConsumptionCharts({ calculations }: ConsumptionChartsProps) {
   const chartConfig = useMemo(() => {
     const config: any = {
        cost: {
-        label: "Cost ($)",
+        label: "Custo (R$)",
         color: "hsl(var(--primary))",
       },
     };
@@ -44,7 +44,7 @@ export function ConsumptionCharts({ calculations }: ConsumptionChartsProps) {
   }, [calculations.costByAppliance]);
 
 
-  const formatCurrency = (value: number) => `$${value.toFixed(2)}`;
+  const formatCurrency = (value: number) => `R$${value.toFixed(2)}`;
 
   const pieData = calculations.costByAppliance.filter(app => app.cost > 0);
 
@@ -52,9 +52,9 @@ export function ConsumptionCharts({ calculations }: ConsumptionChartsProps) {
     <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
       <Card>
         <CardHeader>
-          <CardTitle>Consumption by Appliance</CardTitle>
+          <CardTitle>Consumo por Eletrodoméstico</CardTitle>
           <CardDescription>
-            Monthly cost breakdown for each appliance.
+            Detalhamento do custo mensal para cada aparelho.
           </CardDescription>
         </CardHeader>
         <CardContent className="flex items-center justify-center">
@@ -125,9 +125,9 @@ export function ConsumptionCharts({ calculations }: ConsumptionChartsProps) {
       </Card>
       <Card>
         <CardHeader>
-          <CardTitle>Consumption by Room</CardTitle>
+          <CardTitle>Consumo por Cômodo</CardTitle>
           <CardDescription>
-            Monthly cost breakdown for each room.
+            Detalhamento do custo mensal para cada cômodo.
           </CardDescription>
         </CardHeader>
         <CardContent>

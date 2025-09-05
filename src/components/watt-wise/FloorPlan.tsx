@@ -97,9 +97,9 @@ export function FloorPlan({ rooms, appliances, actions }: FloorPlanProps) {
     <>
       <Card>
         <CardHeader>
-          <CardTitle>My Home</CardTitle>
+          <CardTitle>Minha Casa</CardTitle>
           <CardDescription>
-            Manage your rooms and appliances. Add a room to get started.
+            Gerencie seus cômodos e eletrodomésticos. Adicione um cômodo para começar.
           </CardDescription>
         </CardHeader>
         <CardContent className="space-y-6">
@@ -122,18 +122,18 @@ export function FloorPlan({ rooms, appliances, actions }: FloorPlanProps) {
                       </AlertDialogTrigger>
                       <AlertDialogContent>
                         <AlertDialogHeader>
-                          <AlertDialogTitle>Are you sure?</AlertDialogTitle>
+                          <AlertDialogTitle>Você tem certeza?</AlertDialogTitle>
                           <AlertDialogDescription>
-                            This will permanently delete the room "{room.name}" and all its appliances. This action cannot be undone.
+                            Isso excluirá permanentemente o cômodo "{room.name}" e todos os seus eletrodomésticos. Esta ação não pode ser desfeita.
                           </AlertDialogDescription>
                         </AlertDialogHeader>
                         <AlertDialogFooter>
-                          <AlertDialogCancel>Cancel</AlertDialogCancel>
+                          <AlertDialogCancel>Cancelar</AlertDialogCancel>
                           <AlertDialogAction
                             onClick={() => actions.deleteRoom(room.id)}
                             className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
                           >
-                            Delete
+                            Excluir
                           </AlertDialogAction>
                         </AlertDialogFooter>
                       </AlertDialogContent>
@@ -175,7 +175,7 @@ export function FloorPlan({ rooms, appliances, actions }: FloorPlanProps) {
                       })
                     ) : (
                       <p className="text-sm text-muted-foreground p-2">
-                        No appliances yet.
+                        Nenhum eletrodoméstico ainda.
                       </p>
                     )}
                   </CardContent>
@@ -185,7 +185,7 @@ export function FloorPlan({ rooms, appliances, actions }: FloorPlanProps) {
                       className="w-full"
                       onClick={() => openApplianceDialog(room.id)}
                     >
-                      <Plus className="mr-2 h-4 w-4" /> Add Appliance
+                      <Plus className="mr-2 h-4 w-4" /> Adicionar Eletrodoméstico
                     </Button>
                   </CardFooter>
                 </Card>
@@ -194,15 +194,15 @@ export function FloorPlan({ rooms, appliances, actions }: FloorPlanProps) {
              {rooms.length === 0 && (
               <div className="sm:col-span-2 lg:col-span-3 text-center p-8 border-2 border-dashed rounded-lg flex flex-col items-center justify-center">
                 <Home className="h-12 w-12 text-muted-foreground mb-4" />
-                <h3 className="text-xl font-semibold">Your home is empty</h3>
-                <p className="text-muted-foreground">Add a room to begin calculating your energy costs.</p>
+                <h3 className="text-xl font-semibold">Sua casa está vazia</h3>
+                <p className="text-muted-foreground">Adicione um cômodo para começar a calcular seus custos de energia.</p>
               </div>
             )}
           </div>
         </CardContent>
         <CardFooter>
            <Button onClick={() => setIsRoomDialogOpen(true)}>
-              <PlusCircle className="mr-2 h-4 w-4"/> Add Room
+              <PlusCircle className="mr-2 h-4 w-4"/> Adicionar Cômodo
             </Button>
         </CardFooter>
       </Card>
