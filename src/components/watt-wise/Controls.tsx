@@ -1,13 +1,16 @@
 "use client";
 
-import React, { useState } from "react";
-import { Sparkles } from "lucide-react";
+import React from "react";
 
-import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
+import {
+  Card,
+  CardContent,
+  CardHeader,
+  CardTitle,
+  CardDescription,
+} from "@/components/ui/card";
 import { Label } from "@/components/ui/label";
 import { Input } from "@/components/ui/input";
-import { Button } from "@/components/ui/button";
-import { TariffSuggestionDialog } from "./TariffSuggestionDialog";
 import type { WattWiseCalculations } from "@/hooks/use-watt-wise";
 import type { Appliance } from "@/types";
 
@@ -18,15 +21,15 @@ interface ControlsProps {
   appliances: Appliance[];
 }
 
-export function Controls({ tariff, setTariff, appliances }: ControlsProps) {
-  const [isSuggestionOpen, setIsSuggestionOpen] = useState(false);
-
+export function Controls({ tariff, setTariff }: ControlsProps) {
   return (
     <>
       <Card className="h-full">
         <CardHeader>
           <CardTitle>Configurações</CardTitle>
-          <CardDescription>Gerencie suas configurações de custo de energia.</CardDescription>
+          <CardDescription>
+            Gerencie suas configurações de custo de energia.
+          </CardDescription>
         </CardHeader>
         <CardContent>
           <div className="space-y-4">
@@ -45,19 +48,9 @@ export function Controls({ tariff, setTariff, appliances }: ControlsProps) {
                 Este é o preço que você paga por kilowatt-hora de eletricidade.
               </p>
             </div>
-             <Button onClick={() => setIsSuggestionOpen(true)} className="w-full">
-                <Sparkles className="mr-2 h-4 w-4" />
-                Obter Sugestão de Tarifa com IA
-            </Button>
           </div>
         </CardContent>
       </Card>
-       <TariffSuggestionDialog 
-        isOpen={isSuggestionOpen}
-        setIsOpen={setIsSuggestionOpen}
-        currentTariff={tariff}
-        appliances={appliances}
-      />
     </>
   );
 }
