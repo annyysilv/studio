@@ -7,6 +7,9 @@ import {
   XAxis,
   YAxis,
   Tooltip,
+  Pie,
+  PieChart,
+  Cell,
 } from "recharts";
 import {
   Card,
@@ -14,14 +17,17 @@ import {
   CardDescription,
   CardHeader,
   CardTitle,
+  CardFooter,
 } from "@/components/ui/card";
 import {
   ChartContainer,
   ChartTooltipContent,
+  ChartLegend,
+  ChartLegendContent,
 } from "@/components/ui/chart";
 import type { WattWiseCalculations } from "@/hooks/use-watt-wise";
 import { useMemo } from "react";
-import { BarChart as BarChartIcon } from "lucide-react";
+import { BarChart as BarChartIcon, PieChart as PieChartIcon } from "lucide-react";
 
 interface ConsumptionChartsProps {
   calculations: WattWiseCalculations;
@@ -29,65 +35,147 @@ interface ConsumptionChartsProps {
 
 export function ConsumptionCharts({ calculations }: ConsumptionChartsProps) {
   const roomCostData = useMemo(() => {
-    return calculations.costByRoom.map((item) => ({
-      name: item.name,
-      cost: item.cost,
-    })).sort((a, b) => b.cost - a.cost);
+    return calculations.costByRoom
+      .map((item) => ({
+        name: item.name,
+        cost: item.cost,
+      }))
+      .sort((a, b) => b.cost - a.cost);
   }, [calculations.costByRoom]);
+  
+  const applianceCostData = useMemo(() => {
+    return calculations.costByAppliance
+      .filter((app) => app.cost > 0)
+      .map((item) => ({
+        name: item.name,
+        value: item.cost,
+      }))
+      .sort((a, b) => b.value - a.value);
+  }, [calculations.costByAppliance]);
 
-  const chartConfig = useMemo(() => {
+  const roomChartConfig = {
+    cost: {
+      label: "Custo",
+      color: "hsl(var(--chart-1))",
+    },
+  };
+  
+   const applianceChartConfig = useMemo(() => {
     const config: any = {};
-    roomCostData.forEach((item) => {
-        config[item.name] = {
-            label: item.name,
-            color: `hsl(var(--chart-1))`,
+    if (applianceCostData.length > 0) {
+      applianceCostData.forEach((app) => {
+        config[app.name] = {
+          label: app.name,
         };
-    });
-    return config;
-  }, [roomCostData]);
-  
+      });
+    }
+    return {
+        ...config,
+        value: {
+            label: 'Custo',
+        }
+    };
+  }, [applianceCostData]);
+
   const formatCurrency = (value: number) => `R$${value.toFixed(2)}`;
-  
+
   return (
-    <div className="grid grid-cols-1 gap-8">
+    <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
       <Card>
         <CardHeader>
-           <CardTitle className="flex items-center gap-2">
-            <BarChartIcon className="h-6 w-6"/>
+          <CardTitle className="flex items-center gap-2">
+            <BarChartIcon className="h-6 w-6" />
             Consumo por Cômodo
           </CardTitle>
           <CardDescription>
-             Detalhamento do custo mensal para cada cômodo.
+            Detalhamento do custo mensal para cada cômodo.
           </CardDescription>
         </CardHeader>
         <CardContent>
-           <ChartContainer config={chartConfig} className="h-[300px] w-full">
-              <BarChart
-                data={roomCostData}
-                margin={{ top: 5, right: 10, left: -10, bottom: 5 }}
-                accessibilityLayer
-              >
-                <CartesianGrid strokeDasharray="3 3" vertical={false} />
-                <XAxis
-                  dataKey="name"
-                  type="category"
-                  tickLine={false}
-                  axisLine={false}
-                  tickMargin={8}
-                />
-                <YAxis type="number" tickFormatter={formatCurrency} />
-                <Tooltip
-                  cursor={{ fill: "hsl(var(--muted))" }}
-                  content={<ChartTooltipContent formatter={formatCurrency} />}
-                />
-                <Bar dataKey="cost" radius={4} fill="var(--color-cost)">
-                   {roomCostData.map((entry, index) => (
-                      <cell key={`cell-${index}`} fill={`hsl(var(--chart-${(index % 5) + 1}))`} />
-                    ))}
-                </Bar>
-              </BarChart>
+          <ChartContainer config={roomChartConfig} className="h-[300px] w-full">
+            <BarChart
+              data={roomCostData}
+              layout="vertical"
+              margin={{ top: 5, right: 10, left: -10, bottom: 5 }}
+              accessibilityLayer
+            >
+              <CartesianGrid strokeDasharray="3 3" horizontal={false} />
+              <YAxis
+                dataKey="name"
+                type="category"
+                tickLine={false}
+                axisLine={false}
+                tickMargin={8}
+                width={80}
+              />
+              <XAxis type="number" dataKey="cost" tickFormatter={formatCurrency} />
+              <Tooltip
+                cursor={{ fill: "hsl(var(--muted))" }}
+                content={<ChartTooltipContent formatter={formatCurrency} />}
+              />
+              <Bar dataKey="cost" layout="vertical" radius={4}>
+                {roomCostData.map((entry, index) => (
+                  <Cell
+                    key={`cell-${index}`}
+                    fill={`hsl(var(--chart-${(index % 5) + 1}))`}
+                  />
+                ))}
+              </Bar>
+            </BarChart>
           </ChartContainer>
         </CardContent>
+      </Card>
+      
+      <Card>
+        <CardHeader>
+          <CardTitle className="flex items-center gap-2">
+            <PieChartIcon className="h-6 w-6"/>
+            Consumo por Eletrodoméstico
+          </CardTitle>
+          <CardDescription>
+            Custo percentual de cada eletrodoméstico.
+          </CardDescription>
+        </CardHeader>
+        <CardContent className="flex items-center justify-center">
+            {applianceCostData.length > 0 ? (
+            <ChartContainer
+                config={applianceChartConfig}
+                className="mx-auto aspect-square h-[250px]"
+            >
+                <PieChart>
+                <Tooltip
+                    content={<ChartTooltipContent nameKey="name" formatter={formatCurrency} />}
+                />
+                <Pie
+                    data={applianceCostData}
+                    dataKey="value"
+                    nameKey="name"
+                    innerRadius={60}
+                    strokeWidth={5}
+                >
+                    {applianceCostData.map((entry, index) => (
+                    <Cell
+                        key={`cell-${index}`}
+                        fill={`hsl(var(--chart-${(index % 5) + 1}))`}
+                    />
+                    ))}
+                </Pie>
+                </PieChart>
+            </ChartContainer>
+             ) : (
+                <div className="h-[250px] flex items-center justify-center text-muted-foreground text-center">
+                    <p>Adicione um eletrodoméstico para ver o gráfico.</p>
+                </div>
+             )}
+        </CardContent>
+         {applianceCostData.length > 0 && (
+            <CardFooter className="flex-col gap-2 text-sm">
+                <ChartLegend
+                    content={<ChartLegendContent nameKey="name" />}
+                    data={applianceCostData}
+                />
+            </CardFooter>
+         )}
       </Card>
     </div>
   );
