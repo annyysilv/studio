@@ -95,25 +95,23 @@ export function ConsumptionCharts({ calculations }: ConsumptionChartsProps) {
           <ChartContainer config={roomChartConfig} className="h-[300px] w-full">
             <BarChart
               data={roomCostData}
-              layout="vertical"
               margin={{ top: 5, right: 10, left: -10, bottom: 5 }}
               accessibilityLayer
             >
-              <CartesianGrid strokeDasharray="3 3" horizontal={false} />
-              <YAxis
+              <CartesianGrid strokeDasharray="3 3" vertical={false} />
+              <XAxis
                 dataKey="name"
                 type="category"
                 tickLine={false}
                 axisLine={false}
                 tickMargin={8}
-                width={80}
               />
-              <XAxis type="number" dataKey="cost" tickFormatter={formatCurrency} />
+              <YAxis type="number" dataKey="cost" tickFormatter={formatCurrency} />
               <Tooltip
                 cursor={{ fill: "hsl(var(--muted))" }}
                 content={<ChartTooltipContent formatter={formatCurrency} />}
               />
-              <Bar dataKey="cost" layout="vertical" radius={4}>
+              <Bar dataKey="cost" radius={4}>
                 {roomCostData.map((entry, index) => (
                   <Cell
                     key={`cell-${index}`}
@@ -143,23 +141,27 @@ export function ConsumptionCharts({ calculations }: ConsumptionChartsProps) {
                 className="mx-auto aspect-square h-[250px]"
             >
                 <PieChart>
-                <Tooltip
-                    content={<ChartTooltipContent nameKey="name" formatter={formatCurrency} />}
-                />
-                <Pie
-                    data={applianceCostData}
-                    dataKey="value"
-                    nameKey="name"
-                    innerRadius={60}
-                    strokeWidth={5}
-                >
-                    {applianceCostData.map((entry, index) => (
-                    <Cell
-                        key={`cell-${index}`}
-                        fill={`hsl(var(--chart-${(index % 5) + 1}))`}
-                    />
-                    ))}
-                </Pie>
+                  <Tooltip
+                      content={<ChartTooltipContent nameKey="name" formatter={formatCurrency} />}
+                  />
+                  <Pie
+                      data={applianceCostData}
+                      dataKey="value"
+                      nameKey="name"
+                      innerRadius={60}
+                      strokeWidth={5}
+                  >
+                      {applianceCostData.map((entry, index) => (
+                      <Cell
+                          key={`cell-${index}`}
+                          fill={`hsl(var(--chart-${(index % 5) + 1}))`}
+                      />
+                      ))}
+                  </Pie>
+                  <ChartLegend
+                      content={<ChartLegendContent nameKey="name" />}
+                      data={applianceCostData}
+                  />
                 </PieChart>
             </ChartContainer>
              ) : (
@@ -168,14 +170,6 @@ export function ConsumptionCharts({ calculations }: ConsumptionChartsProps) {
                 </div>
              )}
         </CardContent>
-         {applianceCostData.length > 0 && (
-            <CardFooter className="flex-col gap-2 text-sm">
-                <ChartLegend
-                    content={<ChartLegendContent nameKey="name" />}
-                    data={applianceCostData}
-                />
-            </CardFooter>
-         )}
       </Card>
     </div>
   );
