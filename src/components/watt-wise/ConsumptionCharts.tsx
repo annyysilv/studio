@@ -1,6 +1,6 @@
 "use client";
 
-import { Pie, PieChart, ResponsiveContainer, Tooltip, Cell } from "recharts";
+import { Pie, PieChart, Cell } from "recharts";
 import {
   Bar,
   BarChart,
@@ -17,7 +17,10 @@ import {
 } from "@/components/ui/card";
 import {
   ChartContainer,
+  ChartTooltip,
   ChartTooltipContent,
+  ChartLegend,
+  ChartLegendContent,
 } from "@/components/ui/chart";
 import type { WattWiseCalculations } from "@/hooks/use-watt-wise";
 import { useMemo } from "react";
@@ -28,24 +31,32 @@ interface ConsumptionChartsProps {
 }
 
 export function ConsumptionCharts({ calculations }: ConsumptionChartsProps) {
-  const chartData = useMemo(() => {
-    return calculations.costByAppliance.map((item, index) => ({
+    const chartData = useMemo(() => {
+    return calculations.costByAppliance.map((item) => ({
       name: item.name,
-      value: item.cost,
-      fill: `hsl(var(--chart-${(index % 5) + 1}))`,
+      cost: item.cost,
     }));
   }, [calculations.costByAppliance]);
 
-  const formatCurrency = (value: number) => `R$${value.toFixed(2)}`;
 
-  const pieData = calculations.costByAppliance.filter(app => app.cost > 0);
-
-  const chartConfig = {
-    cost: {
+  const chartConfig = useMemo(() => {
+    const config: any = {};
+    chartData.forEach((item, index) => {
+        config[item.name] = {
+            label: item.name,
+            color: `hsl(var(--chart-${(index % 5) + 1}))`,
+        };
+    });
+    config.cost = {
       label: "Custo (R$)",
       color: "hsl(var(--primary))",
-    },
-  };
+    }
+    return config;
+  }, [chartData]);
+  
+  const formatCurrency = (value: number) => `R$${value.toFixed(2)}`;
+  
+  const pieData = chartData.filter(app => app.cost > 0);
 
   return (
     <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
@@ -61,63 +72,27 @@ export function ConsumptionCharts({ calculations }: ConsumptionChartsProps) {
         </CardHeader>
         <CardContent className="flex-1 flex flex-col items-center justify-center p-4">
           {pieData.length > 0 ? (
-            <ChartContainer
+             <ChartContainer
               config={chartConfig}
-              className="mx-auto aspect-square h-full max-h-[280px]"
+              className="mx-auto aspect-square h-full max-h-[300px]"
             >
-              <ResponsiveContainer width="100%" height="100%">
-                <PieChart>
-                  <Tooltip
-                    cursor={{ fill: "hsl(var(--muted))" }}
-                    content={<ChartTooltipContent 
-                      formatter={(value) => formatCurrency(value as number)}
-                      nameKey="name"
-                    />}
-                  />
-                  <Pie
-                    data={pieData}
-                    dataKey="cost"
-                    nameKey="name"
-                    cx="50%"
-                    cy="50%"
-                    outerRadius={100}
-                    labelLine={false}
-                    label={({
-                      cx,
-                      cy,
-                      midAngle,
-                      innerRadius,
-                      outerRadius,
-                      percent,
-                    }) => {
-                      const RADIAN = Math.PI / 180;
-                      const radius = innerRadius + (outerRadius - innerRadius) * 0.5;
-                      const x = cx + radius * Math.cos(-midAngle * RADIAN);
-                      const y = cy + radius * Math.sin(-midAngle * RADIAN);
-
-                      return (
-                        <text
-                          x={x}
-                          y={y}
-                          fill="white"
-                          textAnchor={x > cx ? "start" : "end"}
-                          dominantBaseline="central"
-                          className="text-xs font-bold"
-                        >
-                          {`${(percent * 100).toFixed(0)}%`}
-                        </text>
-                      );
-                    }}
-                  >
-                    {chartData.map((entry) => (
-                      <Cell
-                        key={`cell-${entry.name}`}
-                        fill={entry.fill}
-                      />
+              <PieChart>
+                <ChartTooltip
+                  cursor={false}
+                  content={<ChartTooltipContent hideLabel formatter={formatCurrency} />}
+                />
+                <Pie
+                  data={pieData}
+                  dataKey="cost"
+                  nameKey="name"
+                  innerRadius={60}
+                  strokeWidth={5}
+                >
+                    {pieData.map((entry) => (
+                      <Cell key={entry.name} fill={chartConfig[entry.name]?.color} />
                     ))}
-                  </Pie>
-                </PieChart>
-              </ResponsiveContainer>
+                </Pie>
+              </PieChart>
             </ChartContainer>
           ) : (
              <div className="flex flex-col items-center justify-center h-full text-center text-muted-foreground p-8">
@@ -126,6 +101,14 @@ export function ConsumptionCharts({ calculations }: ConsumptionChartsProps) {
             </div>
           )}
         </CardContent>
+         {pieData.length > 0 && (
+          <CardFooter className="flex-col gap-2 text-sm">
+            <ChartLegend
+              content={<ChartLegendContent nameKey="name" />}
+              className="-translate-y-4"
+            />
+          </CardFooter>
+        )}
       </Card>
       <Card>
         <CardHeader>
@@ -138,7 +121,7 @@ export function ConsumptionCharts({ calculations }: ConsumptionChartsProps) {
           </CardDescription>
         </CardHeader>
         <CardContent>
-           <ChartContainer config={chartConfig} className="h-[280px] w-full">
+           <ChartContainer config={chartConfig} className="h-[300px] w-full">
             <ResponsiveContainer width="100%" height="100%">
               <BarChart
                 data={calculations.costByRoom}
@@ -153,7 +136,7 @@ export function ConsumptionCharts({ calculations }: ConsumptionChartsProps) {
                   tickMargin={8}
                 />
                 <YAxis tickFormatter={formatCurrency} />
-                <Tooltip
+                <ChartTooltip
                   cursor={{ fill: "hsl(var(--muted))" }}
                   content={<ChartTooltipContent formatter={formatCurrency} />}
                 />
