@@ -94,7 +94,7 @@ export function ConsumptionCharts({ calculations }: ConsumptionChartsProps) {
               <PieChart>
                 <ChartTooltip
                   cursor={false}
-                  content={<ChartTooltipContent hideLabel formatter={(value, name) => `${name}: ${formatCurrency(value as number)}`} />}
+                  content={<ChartTooltipContent hideLabel formatter={(value) => formatCurrency(value as number)} />}
                 />
                 <Pie
                   data={pieData}
