@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useEffect, useMemo, useCallback } from "react";
-import type { Room, Appliance, ApplianceIcon } from "@/types";
+import type { Room, Appliance } from "@/types";
 import { useToast } from "@/hooks/use-toast";
 
 const LOCAL_STORAGE_KEY = "wattwise-state";
@@ -80,9 +80,11 @@ export function useWattWise() {
   }, [rooms, appliances, tariff, loading, toast]);
 
   const addRoom = useCallback((name: string) => {
-    const newRoom: Room = { id: generateId(), name };
-    setRooms((prev) => [...prev, newRoom]);
-    toast({ title: "Cômodo adicionado", description: `"${name}" foi criado.` });
+    if (typeof window !== "undefined") {
+      const newRoom: Room = { id: generateId(), name };
+      setRooms((prev) => [...prev, newRoom]);
+      toast({ title: "Cômodo adicionado", description: `"${name}" foi criado.` });
+    }
   }, [toast]);
 
   const deleteRoom = useCallback((id: string) => {
@@ -94,13 +96,15 @@ export function useWattWise() {
 
   const addAppliance = useCallback(
     (roomId: string, appliance: Omit<Appliance, "id" | "roomId">) => {
-      const newAppliance: Appliance = {
-        ...appliance,
-        id: generateId(),
-        roomId,
-      };
-      setAppliances((prev) => [...prev, newAppliance]);
-       toast({ title: "Eletrodoméstico adicionado", description: `"${appliance.name}" foi adicionado.` });
+      if (typeof window !== "undefined") {
+        const newAppliance: Appliance = {
+          ...appliance,
+          id: generateId(),
+          roomId,
+        };
+        setAppliances((prev) => [...prev, newAppliance]);
+         toast({ title: "Eletrodoméstico adicionado", description: `"${appliance.name}" foi adicionado.` });
+      }
     },
     [toast]
   );
