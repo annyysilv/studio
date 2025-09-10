@@ -10,6 +10,7 @@ import {
   Pie,
   PieChart,
   Cell,
+  Label,
 } from "recharts";
 import {
   Card,
@@ -78,6 +79,10 @@ export function ConsumptionCharts({ calculations }: ConsumptionChartsProps) {
   }, [applianceCostData]);
 
   const formatCurrency = (value: number) => `R$${value.toFixed(2)}`;
+  
+  const totalCost = useMemo(() => {
+    return applianceCostData.reduce((acc, curr) => acc + curr.value, 0);
+  }, [applianceCostData]);
 
   return (
     <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
@@ -95,23 +100,25 @@ export function ConsumptionCharts({ calculations }: ConsumptionChartsProps) {
           <ChartContainer config={roomChartConfig} className="h-[300px] w-full">
             <BarChart
               data={roomCostData}
+              layout="vertical"
               margin={{ top: 5, right: 10, left: -10, bottom: 5 }}
               accessibilityLayer
             >
-              <CartesianGrid strokeDasharray="3 3" vertical={false} />
-              <XAxis
+              <CartesianGrid strokeDasharray="3 3" horizontal={false} />
+              <YAxis
                 dataKey="name"
                 type="category"
                 tickLine={false}
                 axisLine={false}
                 tickMargin={8}
+                width={80}
               />
-              <YAxis type="number" dataKey="cost" tickFormatter={formatCurrency} />
+              <XAxis type="number" dataKey="cost" tickFormatter={formatCurrency} />
               <Tooltip
                 cursor={{ fill: "hsl(var(--muted))" }}
                 content={<ChartTooltipContent formatter={formatCurrency} />}
               />
-              <Bar dataKey="cost" radius={4}>
+              <Bar dataKey="cost" layout="vertical" radius={4}>
                 {roomCostData.map((entry, index) => (
                   <Cell
                     key={`cell-${index}`}
@@ -124,7 +131,7 @@ export function ConsumptionCharts({ calculations }: ConsumptionChartsProps) {
         </CardContent>
       </Card>
       
-      <Card>
+      <Card className="flex flex-col">
         <CardHeader>
           <CardTitle className="flex items-center gap-2">
             <PieChartIcon className="h-6 w-6"/>
@@ -134,15 +141,15 @@ export function ConsumptionCharts({ calculations }: ConsumptionChartsProps) {
             Custo percentual de cada eletrodoméstico.
           </CardDescription>
         </CardHeader>
-        <CardContent className="flex items-center justify-center">
+        <CardContent className="flex-1 flex items-center justify-center">
             {applianceCostData.length > 0 ? (
             <ChartContainer
                 config={applianceChartConfig}
-                className="mx-auto aspect-square h-[250px]"
+                className="mx-auto aspect-square h-full max-h-[250px]"
             >
                 <PieChart>
                   <Tooltip
-                      content={<ChartTooltipContent nameKey="name" formatter={formatCurrency} />}
+                      content={<ChartTooltipContent nameKey="name" formatter={(value, name) => `${formatCurrency(value)} (${((value / totalCost) * 100).toFixed(0)}%)`}/>}
                   />
                   <Pie
                       data={applianceCostData}
@@ -150,6 +157,8 @@ export function ConsumptionCharts({ calculations }: ConsumptionChartsProps) {
                       nameKey="name"
                       innerRadius={60}
                       strokeWidth={5}
+                      label={({ percent }) => `${(percent * 100).toFixed(0)}%`}
+                      labelLine={false}
                   >
                       {applianceCostData.map((entry, index) => (
                       <Cell
@@ -157,19 +166,52 @@ export function ConsumptionCharts({ calculations }: ConsumptionChartsProps) {
                           fill={`hsl(var(--chart-${(index % 5) + 1}))`}
                       />
                       ))}
+                      <Label
+                        content={({ viewBox }) => {
+                            if (viewBox && "cx" in viewBox && "cy" in viewBox) {
+                                return (
+                                <text
+                                    x={viewBox.cx}
+                                    y={viewBox.cy}
+                                    textAnchor="middle"
+                                    dominantBaseline="middle"
+                                >
+                                    <tspan
+                                    x={viewBox.cx}
+                                    y={viewBox.cy}
+                                    className="fill-foreground text-3xl font-bold"
+                                    >
+                                    {formatCurrency(totalCost)}
+                                    </tspan>
+                                    <tspan
+                                    x={viewBox.cx}
+                                    y={(viewBox.cy || 0) + 24}
+                                    className="fill-muted-foreground"
+                                    >
+                                    Total
+                                    </tspan>
+                                </text>
+                                );
+                            }
+                        }}
+                        />
                   </Pie>
-                  <ChartLegend
-                      content={<ChartLegendContent nameKey="name" />}
-                      data={applianceCostData}
-                  />
                 </PieChart>
             </ChartContainer>
              ) : (
-                <div className="h-[250px] flex items-center justify-center text-muted-foreground text-center">
+                <div className="h-full min-h-[250px] flex items-center justify-center text-muted-foreground text-center">
                     <p>Adicione um eletrodoméstico para ver o gráfico.</p>
                 </div>
              )}
         </CardContent>
+        {applianceCostData.length > 0 && (
+             <CardFooter className="flex-col gap-2 text-sm">
+                <ChartLegend
+                    content={<ChartLegendContent nameKey="name" />}
+                    className="flex items-center justify-center"
+                />
+            </CardFooter>
+        )}
       </Card>
     </div>
   );
