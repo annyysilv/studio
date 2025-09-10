@@ -13,6 +13,10 @@ import {
   Plug,
   Home,
   PlusCircle,
+  ShowerHead,
+  Microwave,
+  Gamepad2,
+  Laptop,
 } from "lucide-react";
 
 import type { Room, Appliance, ApplianceIcon } from "@/types";
@@ -63,6 +67,10 @@ const applianceIcons: Record<
   wind: Wind,
   thermometer: Thermometer,
   plug: Plug,
+  shower: ShowerHead,
+  microwave: Microwave,
+  gamepad: Gamepad2,
+  computer: Laptop,
 };
 
 export function FloorPlan({ rooms, appliances, actions, calculations }: FloorPlanProps) {
@@ -117,15 +125,20 @@ export function FloorPlan({ rooms, appliances, actions, calculations }: FloorPla
                 (app) => app.roomId === room.id
               );
               return (
-                <Card key={room.id} className="flex flex-col">
-                  <CardHeader className="flex-row items-center justify-between space-y-0 pb-2">
-                    <CardTitle className="text-lg font-medium">
-                      {room.name}
-                    </CardTitle>
+                <Card key={room.id} className="flex flex-col bg-card/50 hover:shadow-lg transition-shadow duration-300">
+                  <CardHeader className="flex-row items-start justify-between space-y-0 pb-2">
+                    <div className="space-y-1">
+                      <CardTitle className="text-lg font-medium">
+                        {room.name}
+                      </CardTitle>
+                       <CardDescription>
+                        Custo: R$ {calculations.costByRoom.find(r => r.id === room.id)?.cost.toFixed(2) ?? '0.00'}
+                      </CardDescription>
+                    </div>
                     <AlertDialog>
                       <AlertDialogTrigger asChild>
-                        <Button variant="ghost" size="icon" className="h-8 w-8">
-                          <Trash2 className="h-4 w-4 text-destructive" />
+                        <Button variant="ghost" size="icon" className="h-8 w-8 -mt-2 -mr-2 text-muted-foreground hover:text-destructive">
+                          <Trash2 className="h-4 w-4" />
                         </Button>
                       </AlertDialogTrigger>
                       <AlertDialogContent>
@@ -155,14 +168,17 @@ export function FloorPlan({ rooms, appliances, actions, calculations }: FloorPla
                         return (
                           <div
                             key={app.id}
-                            className="flex items-center justify-between text-sm p-2 rounded-md bg-background"
+                            className="flex items-center justify-between text-sm p-2 rounded-md bg-background/70"
                           >
                             <div className="flex items-center gap-3">
                               <Icon className="h-5 w-5 text-primary" />
-                              <div>
+                              <div className="flex-1">
                                 <span className="font-medium">{app.name}</span>
-                                <div className="text-xs text-muted-foreground">
-                                  {app.power}W &middot; {app.dailyHours}h/dia &middot; R$ {cost.toFixed(2)}
+                                <div className="text-xs text-muted-foreground flex flex-wrap gap-x-2">
+                                  <span>{app.power}W</span>
+                                  <span>&middot;</span>
+                                  <span>{app.dailyHours}h/dia</span>
+                                  <span className="font-semibold text-primary/90">R$ {cost.toFixed(2)}</span>
                                 </div>
                               </div>
                             </div>
@@ -188,8 +204,8 @@ export function FloorPlan({ rooms, appliances, actions, calculations }: FloorPla
                         );
                       })
                     ) : (
-                      <p className="text-sm text-muted-foreground p-2">
-                        Nenhum eletrodoméstico ainda.
+                      <p className="text-sm text-muted-foreground p-4 text-center">
+                        Nenhum eletrodoméstico aqui.
                       </p>
                     )}
                   </CardContent>

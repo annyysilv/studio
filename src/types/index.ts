@@ -4,7 +4,11 @@ export type ApplianceIcon =
   | "refrigerator"
   | "wind"
   | "thermometer"
-  | "plug";
+  | "plug"
+  | "shower"
+  | "microwave"
+  | "gamepad"
+  | "computer";
 
 export interface Appliance {
   id: string;

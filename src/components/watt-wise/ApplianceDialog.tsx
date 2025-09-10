@@ -10,6 +10,10 @@ import {
   Wind,
   Thermometer,
   Plug,
+  ShowerHead,
+  Microwave,
+  Gamepad2,
+  Laptop,
 } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
@@ -51,6 +55,10 @@ const applianceIcons: {
   { value: "refrigerator", label: "Geladeira", icon: Refrigerator },
   { value: "wind", label: "Ventilador / Ar Cond.", icon: Wind },
   { value: "thermometer", label: "Aquecedor", icon: Thermometer },
+  { value: "shower", label: "Chuveiro", icon: ShowerHead },
+  { value: "microwave", label: "Micro-ondas", icon: Microwave },
+  { value: "gamepad", label: "Videogame", icon: Gamepad2 },
+  { value: "computer", label: "Computador", icon: Laptop },
 ];
 
 const formSchema = z.object({
@@ -70,6 +78,10 @@ const formSchema = z.object({
     "wind",
     "thermometer",
     "plug",
+    "shower",
+    "microwave",
+    "gamepad",
+    "computer",
   ]),
 });
 
