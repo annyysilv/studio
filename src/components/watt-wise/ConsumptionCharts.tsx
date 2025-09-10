@@ -1,6 +1,6 @@
 "use client";
 
-import { Pie, PieChart, ResponsiveContainer, Tooltip, Cell } from "recharts";
+import { Pie, PieChart, ResponsiveContainer, Tooltip, Cell, Legend } from "recharts";
 import {
   Bar,
   BarChart,
@@ -18,8 +18,6 @@ import {
 import {
   ChartContainer,
   ChartTooltipContent,
-  ChartLegend,
-  ChartLegendContent,
 } from "@/components/ui/chart";
 import type { WattWiseCalculations } from "@/hooks/use-watt-wise";
 import { useMemo } from "react";
@@ -30,26 +28,28 @@ interface ConsumptionChartsProps {
 }
 
 export function ConsumptionCharts({ calculations }: ConsumptionChartsProps) {
-  const chartConfig = useMemo(() => {
-    const config: any = {
-       cost: {
-        label: "Custo (R$)",
-        color: "hsl(var(--primary))",
-      },
-    };
-    calculations.costByAppliance.forEach((item, index) => {
-      config[item.name] = {
-        label: item.name,
-        color: `hsl(var(--chart-${(index % 5) + 1}))`,
-      };
-    });
-    return config;
+  const chartData = useMemo(() => {
+    return calculations.costByAppliance.map((item, index) => ({
+      name: item.name,
+      value: item.cost,
+      fill: `hsl(var(--chart-${(index % 5) + 1}))`,
+    }));
   }, [calculations.costByAppliance]);
-
 
   const formatCurrency = (value: number) => `R$${value.toFixed(2)}`;
 
-  const pieData = calculations.costByAppliance.filter(app => app.cost > 0);
+  const pieData = calculations.costByAppliance.filter(app => app.cost > 0).map((item, index) => ({
+    name: item.name,
+    cost: item.cost,
+    fill: `hsl(var(--chart-${(index % 5) + 1}))`,
+  }));
+
+  const chartConfig = {
+    cost: {
+      label: "Custo (R$)",
+      color: "hsl(var(--primary))",
+    },
+  };
 
   return (
     <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
@@ -74,13 +74,7 @@ export function ConsumptionCharts({ calculations }: ConsumptionChartsProps) {
                   <Tooltip
                     cursor={{ fill: "hsl(var(--muted))" }}
                     content={<ChartTooltipContent 
-                      hideLabel
-                      formatter={(value, name, item) => (
-                        <div className="flex flex-col">
-                          <span className="font-medium">{item.payload.name}</span>
-                          <span className="text-muted-foreground">{formatCurrency(value as number)}</span>
-                        </div>
-                      )}
+                      formatter={(value) => formatCurrency(value as number)}
                     />}
                   />
                   <Pie
@@ -90,19 +84,42 @@ export function ConsumptionCharts({ calculations }: ConsumptionChartsProps) {
                     cx="50%"
                     cy="50%"
                     outerRadius={90}
-                    innerRadius={60}
+                    labelLine={false}
+                    label={({
+                      cx,
+                      cy,
+                      midAngle,
+                      innerRadius,
+                      outerRadius,
+                      percent,
+                    }) => {
+                      const RADIAN = Math.PI / 180;
+                      const radius = innerRadius + (outerRadius - innerRadius) * 0.5;
+                      const x = cx + radius * Math.cos(-midAngle * RADIAN);
+                      const y = cy + radius * Math.sin(-midAngle * RADIAN);
+
+                      return (
+                        <text
+                          x={x}
+                          y={y}
+                          fill="white"
+                          textAnchor={x > cx ? "start" : "end"}
+                          dominantBaseline="central"
+                          className="text-xs font-bold"
+                        >
+                          {`${(percent * 100).toFixed(0)}%`}
+                        </text>
+                      );
+                    }}
                   >
                     {pieData.map((entry) => (
                       <Cell
                         key={`cell-${entry.name}`}
-                        fill={chartConfig[entry.name]?.color}
+                        fill={entry.fill}
                       />
                     ))}
                   </Pie>
-                   <ChartLegend
-                    content={<ChartLegendContent nameKey="name" />}
-                    className="-translate-y-2 flex-wrap"
-                  />
+                  <Legend />
                 </PieChart>
               </ResponsiveContainer>
             </ChartContainer>
