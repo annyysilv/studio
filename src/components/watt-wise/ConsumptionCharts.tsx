@@ -71,7 +71,7 @@ export function ConsumptionCharts({ calculations }: ConsumptionChartsProps) {
   
   const formatCurrency = (value: number) => `R$${value.toFixed(2)}`;
   
-  const pieData = applianceCostData.filter(appliance => appliance.cost > 0);
+  const pieData = useMemo(() => applianceCostData.filter(appliance => appliance.cost > 0), [applianceCostData]);
 
   return (
     <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
@@ -94,7 +94,7 @@ export function ConsumptionCharts({ calculations }: ConsumptionChartsProps) {
               <PieChart>
                 <ChartTooltip
                   cursor={false}
-                  content={<ChartTooltipContent hideLabel formatter={formatCurrency} nameKey="name" />}
+                  content={<ChartTooltipContent hideLabel formatter={(value, name) => `${name}: ${formatCurrency(value as number)}`} />}
                 />
                 <Pie
                   data={pieData}
@@ -103,8 +103,8 @@ export function ConsumptionCharts({ calculations }: ConsumptionChartsProps) {
                   innerRadius={60}
                   strokeWidth={5}
                 >
-                    {pieData.map((entry) => (
-                      <Cell key={`cell-${entry.name}`} fill={applianceChartConfig[entry.name]?.color} />
+                    {pieData.map((entry, index) => (
+                      <Cell key={`cell-${index}`} fill={applianceChartConfig[entry.name]?.color} />
                     ))}
                 </Pie>
               </PieChart>
