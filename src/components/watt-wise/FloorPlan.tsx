@@ -44,6 +44,7 @@ import {
 } from "@/components/ui/alert-dialog";
 import { ApplianceDialog } from "./ApplianceDialog";
 import { RoomDialog } from "./RoomDialog";
+import { Progress } from "@/components/ui/progress";
 
 interface FloorPlanProps {
   rooms: Room[];
@@ -128,17 +129,26 @@ export function FloorPlan({ rooms, appliances, actions, calculations }: FloorPla
               const roomAppliances = appliances.filter(
                 (app) => app.roomId === room.id
               );
+              const roomCost = calculations.costByRoom.find(r => r.id === room.id)?.cost ?? 0;
+              const consumptionPercentage = calculations.totalMonthlyCost > 0 
+                ? (roomCost / calculations.totalMonthlyCost) * 100 
+                : 0;
+
               return (
                 <Card key={room.id} className="flex flex-col bg-card/50 hover:shadow-lg transition-shadow duration-300">
-                  <CardHeader className="flex-row items-start justify-between space-y-0 pb-2">
-                    <div className="space-y-1">
+                  <CardHeader className="flex-row items-start justify-between space-y-0 pb-4">
+                    <div className="space-y-2 flex-1 pr-4">
                       <CardTitle className="text-lg font-medium flex items-center gap-2">
                         <DoorOpen className="h-5 w-5" />
                         {room.name}
                       </CardTitle>
                        <CardDescription>
-                        Custo: R$ {calculations.costByRoom.find(r => r.id === room.id)?.cost.toFixed(2) ?? '0.00'}
+                        Custo: R$ {roomCost.toFixed(2)}
                       </CardDescription>
+                      <div className="flex items-center gap-2">
+                         <Progress value={consumptionPercentage} className="h-2 flex-1"/>
+                         <span className="text-xs font-semibold text-primary">{consumptionPercentage.toFixed(0)}%</span>
+                      </div>
                     </div>
                     <AlertDialog>
                       <AlertDialogTrigger asChild>
