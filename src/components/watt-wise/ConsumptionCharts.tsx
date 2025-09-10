@@ -18,6 +18,8 @@ import {
 import {
   ChartContainer,
   ChartTooltipContent,
+  ChartLegend,
+  ChartLegendContent,
 } from "@/components/ui/chart";
 import type { WattWiseCalculations } from "@/hooks/use-watt-wise";
 import { useMemo } from "react";
@@ -61,70 +63,55 @@ export function ConsumptionCharts({ calculations }: ConsumptionChartsProps) {
             Detalhamento do custo mensal para cada aparelho.
           </CardDescription>
         </CardHeader>
-        <CardContent className="flex items-center justify-center">
-          <ChartContainer
-            config={chartConfig}
-            className="mx-auto aspect-square h-[250px]"
-          >
-            <ResponsiveContainer width="100%" height="100%">
-              <PieChart>
-                <Tooltip
-                  cursor={{ fill: "hsl(var(--muted))" }}
-                  content={<ChartTooltipContent 
-                    hideLabel 
-                    formatter={(value, name) => `${name}: ${formatCurrency(value as number)}`}
-                  />}
-                />
-                <Pie
-                  data={pieData}
-                  dataKey="cost"
-                  nameKey="name"
-                  cx="50%"
-                  cy="50%"
-                  outerRadius={100}
-                  innerRadius={60}
-                  labelLine={false}
-                  label={({
-                    cx,
-                    cy,
-                    midAngle,
-                    innerRadius,
-                    outerRadius,
-                    value,
-                    index,
-                  }) => {
-                    const RADIAN = Math.PI / 180;
-                    const radius =
-                      innerRadius + (outerRadius - innerRadius) * 0.5;
-                    const x = cx + radius * Math.cos(-midAngle * RADIAN);
-                    const y = cy + radius * Math.sin(-midAngle * RADIAN);
-
-                    if( (value / calculations.totalMonthlyCost) < 0.05) return null;
-
-                    return (
-                      <text
-                        x={x}
-                        y={y}
-                        fill="hsl(var(--primary-foreground))"
-                        textAnchor={x > cx ? "start" : "end"}
-                        dominantBaseline="central"
-                        className="text-xs font-bold"
-                      >
-                        {`${((value / calculations.totalMonthlyCost) * 100).toFixed(0)}%`}
-                      </text>
-                    );
-                  }}
-                >
-                  {pieData.map((entry, index) => (
-                    <Cell
-                      key={`cell-${index}`}
-                      fill={`hsl(var(--chart-${(index % 5) + 1}))`}
-                    />
-                  ))}
-                </Pie>
-              </PieChart>
-            </ResponsiveContainer>
-          </ChartContainer>
+        <CardContent className="flex-1 flex flex-col items-center justify-center p-4">
+          {pieData.length > 0 ? (
+            <ChartContainer
+              config={chartConfig}
+              className="mx-auto aspect-square h-full max-h-[280px]"
+            >
+              <ResponsiveContainer width="100%" height="100%">
+                <PieChart>
+                  <Tooltip
+                    cursor={{ fill: "hsl(var(--muted))" }}
+                    content={<ChartTooltipContent 
+                      hideLabel
+                      formatter={(value, name, item) => (
+                        <div className="flex flex-col">
+                          <span className="font-medium">{item.payload.name}</span>
+                          <span className="text-muted-foreground">{formatCurrency(value as number)}</span>
+                        </div>
+                      )}
+                    />}
+                  />
+                   <ChartLegend
+                    content={<ChartLegendContent nameKey="name" />}
+                    className="flex-wrap"
+                  />
+                  <Pie
+                    data={pieData}
+                    dataKey="cost"
+                    nameKey="name"
+                    cx="50%"
+                    cy="50%"
+                    outerRadius={90}
+                    innerRadius={60}
+                  >
+                    {pieData.map((entry) => (
+                      <Cell
+                        key={`cell-${entry.name}`}
+                        fill={chartConfig[entry.name]?.color}
+                      />
+                    ))}
+                  </Pie>
+                </PieChart>
+              </ResponsiveContainer>
+            </ChartContainer>
+          ) : (
+             <div className="flex flex-col items-center justify-center h-full text-center text-muted-foreground p-8">
+              <PieChartIcon className="h-12 w-12 opacity-50 mb-2" />
+              <p>Adicione eletrodomésticos para ver o gráfico de consumo.</p>
+            </div>
+          )}
         </CardContent>
       </Card>
       <Card>
@@ -138,14 +125,20 @@ export function ConsumptionCharts({ calculations }: ConsumptionChartsProps) {
           </CardDescription>
         </CardHeader>
         <CardContent>
-          <ChartContainer config={chartConfig} className="h-[250px] w-full">
+           <ChartContainer config={chartConfig} className="h-[280px] w-full">
             <ResponsiveContainer width="100%" height="100%">
               <BarChart
                 data={calculations.costByRoom}
-                margin={{ top: 5, right: 10, left: -10, bottom: 5 }}
+                margin={{ top: 5, right: 10, left: -20, bottom: 5 }}
+                accessibilityLayer
               >
                 <CartesianGrid strokeDasharray="3 3" vertical={false} />
-                <XAxis dataKey="name" />
+                <XAxis 
+                  dataKey="name"
+                  tickLine={false}
+                  axisLine={false}
+                  tickMargin={8}
+                />
                 <YAxis tickFormatter={formatCurrency} />
                 <Tooltip
                   cursor={{ fill: "hsl(var(--muted))" }}
