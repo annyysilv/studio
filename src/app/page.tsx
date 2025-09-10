@@ -14,6 +14,7 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
+import { Wallet } from "lucide-react";
 
 export default function Home() {
   const {
@@ -49,7 +50,10 @@ export default function Home() {
               />
               <Card>
                 <CardHeader>
-                  <CardTitle>Custo Mensal Total</CardTitle>
+                   <CardTitle className="flex items-center gap-2">
+                    <Wallet className="h-6 w-6" />
+                    Custo Mensal Total
+                  </CardTitle>
                   <CardDescription>
                     O custo total estimado com base no seu consumo.
                   </CardDescription>

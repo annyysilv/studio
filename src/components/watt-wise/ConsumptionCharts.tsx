@@ -21,6 +21,7 @@ import {
 } from "@/components/ui/chart";
 import type { WattWiseCalculations } from "@/hooks/use-watt-wise";
 import { useMemo } from "react";
+import { PieChart as PieChartIcon, BarChart as BarChartIcon } from "lucide-react";
 
 interface ConsumptionChartsProps {
   calculations: WattWiseCalculations;
@@ -52,7 +53,10 @@ export function ConsumptionCharts({ calculations }: ConsumptionChartsProps) {
     <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
       <Card>
         <CardHeader>
-          <CardTitle>Consumo por Eletrodoméstico</CardTitle>
+          <CardTitle className="flex items-center gap-2">
+            <PieChartIcon className="h-6 w-6"/>
+            Consumo por Eletrodoméstico
+          </CardTitle>
           <CardDescription>
             Detalhamento do custo mensal para cada aparelho.
           </CardDescription>
@@ -125,7 +129,10 @@ export function ConsumptionCharts({ calculations }: ConsumptionChartsProps) {
       </Card>
       <Card>
         <CardHeader>
-          <CardTitle>Consumo por Cômodo</CardTitle>
+           <CardTitle className="flex items-center gap-2">
+            <BarChartIcon className="h-6 w-6"/>
+            Consumo por Cômodo
+          </CardTitle>
           <CardDescription>
             Detalhamento do custo mensal para cada cômodo.
           </CardDescription>

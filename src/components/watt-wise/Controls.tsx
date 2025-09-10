@@ -13,6 +13,7 @@ import { Label } from "@/components/ui/label";
 import { Input } from "@/components/ui/input";
 import type { WattWiseCalculations } from "@/hooks/use-watt-wise";
 import type { Appliance } from "@/types";
+import { Settings, DollarSign } from "lucide-react";
 
 interface ControlsProps {
   tariff: number;
@@ -26,7 +27,10 @@ export function Controls({ tariff, setTariff }: ControlsProps) {
     <>
       <Card className="h-full">
         <CardHeader>
-          <CardTitle>Configurações</CardTitle>
+           <CardTitle className="flex items-center gap-2">
+            <Settings className="h-6 w-6" />
+            Configurações
+          </CardTitle>
           <CardDescription>
             Gerencie suas configurações de custo de energia.
           </CardDescription>
@@ -34,7 +38,10 @@ export function Controls({ tariff, setTariff }: ControlsProps) {
         <CardContent>
           <div className="space-y-4">
             <div className="space-y-2">
-              <Label htmlFor="tariff">Tarifa de Energia (R$ / kWh)</Label>
+              <Label htmlFor="tariff" className="flex items-center gap-2">
+                <DollarSign className="h-4 w-4" />
+                Tarifa de Energia (R$ / kWh)
+                </Label>
               <Input
                 id="tariff"
                 type="number"

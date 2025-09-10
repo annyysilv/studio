@@ -17,6 +17,7 @@ import {
   Microwave,
   Gamepad2,
   Laptop,
+  DoorOpen,
 } from "lucide-react";
 
 import type { Room, Appliance, ApplianceIcon } from "@/types";
@@ -113,7 +114,10 @@ export function FloorPlan({ rooms, appliances, actions, calculations }: FloorPla
     <>
       <Card>
         <CardHeader>
-          <CardTitle>Minha Casa</CardTitle>
+          <CardTitle className="flex items-center gap-2">
+            <Home className="h-6 w-6"/>
+            Minha Casa
+          </CardTitle>
           <CardDescription>
             Gerencie seus cômodos e eletrodomésticos. Adicione um cômodo para começar.
           </CardDescription>
@@ -128,7 +132,8 @@ export function FloorPlan({ rooms, appliances, actions, calculations }: FloorPla
                 <Card key={room.id} className="flex flex-col bg-card/50 hover:shadow-lg transition-shadow duration-300">
                   <CardHeader className="flex-row items-start justify-between space-y-0 pb-2">
                     <div className="space-y-1">
-                      <CardTitle className="text-lg font-medium">
+                      <CardTitle className="text-lg font-medium flex items-center gap-2">
+                        <DoorOpen className="h-5 w-5" />
                         {room.name}
                       </CardTitle>
                        <CardDescription>
@@ -223,7 +228,7 @@ export function FloorPlan({ rooms, appliances, actions, calculations }: FloorPla
             })}
              {rooms.length === 0 && (
               <div className="sm:col-span-2 lg:col-span-3 text-center p-8 border-2 border-dashed rounded-lg flex flex-col items-center justify-center">
-                <Home className="h-12 w-12 text-muted-foreground mb-4" />
+                <Home className="h-16 w-16 text-muted-foreground mb-4 opacity-50" />
                 <h3 className="text-xl font-semibold">Sua casa está vazia</h3>
                 <p className="text-muted-foreground">Adicione um cômodo para começar a calcular seus custos de energia.</p>
               </div>
