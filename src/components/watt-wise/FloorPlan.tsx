@@ -44,7 +44,7 @@ import {
 } from "@/components/ui/alert-dialog";
 import { ApplianceDialog } from "./ApplianceDialog";
 import { RoomDialog } from "./RoomDialog";
-import { Progress } from "@/components/ui/progress";
+import { RoomConsumptionChart } from "./RoomConsumptionChart";
 
 interface FloorPlanProps {
   rooms: Room[];
@@ -130,9 +130,7 @@ export function FloorPlan({ rooms, appliances, actions, calculations }: FloorPla
                 (app) => app.roomId === room.id
               );
               const roomCost = calculations.costByRoom.find(r => r.id === room.id)?.cost ?? 0;
-              const consumptionPercentage = calculations.totalMonthlyCost > 0 
-                ? (roomCost / calculations.totalMonthlyCost) * 100 
-                : 0;
+              const roomConsumptionData = calculations.consumptionByRoom.find(c => c.roomId === room.id)?.appliances ?? [];
 
               return (
                 <Card key={room.id} className="flex flex-col bg-card/50 hover:shadow-lg transition-shadow duration-300">
@@ -145,9 +143,12 @@ export function FloorPlan({ rooms, appliances, actions, calculations }: FloorPla
                        <CardDescription>
                         Custo: R$ {roomCost.toFixed(2)}
                       </CardDescription>
-                      <div className="flex items-center gap-2">
-                         <Progress value={consumptionPercentage} className="h-2 flex-1"/>
-                         <span className="text-xs font-semibold text-primary">{consumptionPercentage.toFixed(0)}%</span>
+                      <div className="pt-2">
+                        {roomConsumptionData.length > 0 ? (
+                           <RoomConsumptionChart data={roomConsumptionData} />
+                        ): (
+                          <div className="h-[60px] flex items-center justify-center text-xs text-muted-foreground">Adicione um aparelho</div>
+                        )}
                       </div>
                     </div>
                     <AlertDialog>

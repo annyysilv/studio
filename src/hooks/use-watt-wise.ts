@@ -35,6 +35,10 @@ export interface WattWiseCalculations {
   totalMonthlyKwh: number;
   costByRoom: { id: string; name: string; cost: number }[];
   costByAppliance: { id:string; name: string; cost: number }[];
+  consumptionByRoom: {
+    roomId: string;
+    appliances: { id: string; name: string; cost: number }[];
+  }[];
 }
 
 export function useWattWise() {
@@ -138,7 +142,7 @@ export function useWattWise() {
   const calculations = useMemo<WattWiseCalculations>(() => {
     const applianceKwh = appliances.map((app) => {
         const monthlyKwh = (app.power * app.dailyHours * 30) / 1000;
-        return { id: app.id, name: app.name, monthlyKwh };
+        return { id: app.id, name: app.name, monthlyKwh, roomId: app.roomId };
     });
 
     const costByAppliance = applianceKwh.map(app => ({
@@ -163,8 +167,22 @@ export function useWattWise() {
         }, 0);
       return { id: room.id, name: room.name, cost: roomCost };
     });
+    
+    const consumptionByRoom = rooms.map(room => {
+      const roomAppliances = costByAppliance
+        .filter(applianceCost => {
+          const originalAppliance = appliances.find(a => a.id === applianceCost.id);
+          return originalAppliance?.roomId === room.id;
+        })
+        .sort((a, b) => b.cost - a.cost);
 
-    return { totalMonthlyCost, totalMonthlyKwh, costByRoom, costByAppliance };
+      return {
+        roomId: room.id,
+        appliances: roomAppliances
+      };
+    });
+
+    return { totalMonthlyCost, totalMonthlyKwh, costByRoom, costByAppliance, consumptionByRoom };
   }, [appliances, rooms, tariff]);
 
   const actions: WattWiseActions = useMemo(() => ({
