@@ -63,25 +63,27 @@ export function ConsumptionCharts({ calculations }: ConsumptionChartsProps) {
           <ChartContainer config={roomChartConfig} className="h-[300px] w-full">
             <BarChart
               data={roomCostData}
-              layout="vertical"
               margin={{ top: 5, right: 10, left: -10, bottom: 5 }}
               accessibilityLayer
             >
-              <CartesianGrid strokeDasharray="3 3" horizontal={false} />
-              <YAxis
+              <CartesianGrid strokeDasharray="3 3" vertical={false} />
+              <XAxis
                 dataKey="name"
                 type="category"
                 tickLine={false}
                 axisLine={false}
                 tickMargin={8}
+              />
+              <YAxis
+                type="number"
+                tickFormatter={formatCurrency}
                 width={80}
               />
-              <XAxis type="number" dataKey="cost" tickFormatter={formatCurrency} />
               <Tooltip
                 cursor={{ fill: "hsl(var(--muted))" }}
                 content={<ChartTooltipContent formatter={formatCurrency} />}
               />
-              <Bar dataKey="cost" layout="vertical" radius={4}>
+              <Bar dataKey="cost" radius={4}>
                 {roomCostData.map((entry, index) => (
                   <Cell
                     key={`cell-${index}`}
