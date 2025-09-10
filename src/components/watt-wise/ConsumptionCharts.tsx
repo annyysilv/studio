@@ -131,88 +131,99 @@ export function ConsumptionCharts({ calculations }: ConsumptionChartsProps) {
         </CardContent>
       </Card>
       
-      <Card className="flex flex-col">
-        <CardHeader>
-          <CardTitle className="flex items-center gap-2">
-            <PieChartIcon className="h-6 w-6"/>
-            Consumo por Eletrodoméstico
-          </CardTitle>
-          <CardDescription>
-            Custo percentual de cada eletrodoméstico.
-          </CardDescription>
-        </CardHeader>
-        <CardContent className="flex-1 flex items-center justify-center">
-            {applianceCostData.length > 0 ? (
-            <ChartContainer
-                config={applianceChartConfig}
-                className="mx-auto aspect-square h-full max-h-[250px]"
-            >
-                <PieChart>
-                  <Tooltip
-                      content={<ChartTooltipContent nameKey="name" formatter={(value, name) => `${formatCurrency(value)} (${((value / totalCost) * 100).toFixed(0)}%)`}/>}
+      {applianceCostData.length > 0 ? (
+        <ChartContainer
+          config={applianceChartConfig}
+          className="w-full h-full"
+        >
+          <Card className="flex flex-col h-full">
+            <CardHeader>
+              <CardTitle className="flex items-center gap-2">
+                <PieChartIcon className="h-6 w-6" />
+                Consumo por Eletrodoméstico
+              </CardTitle>
+              <CardDescription>
+                Custo percentual de cada eletrodoméstico.
+              </CardDescription>
+            </CardHeader>
+            <CardContent className="flex-1 flex items-center justify-center pb-0">
+              <PieChart margin={{ top: 0, right: 0, bottom: 0, left: 0 }}>
+                <Tooltip
+                  content={<ChartTooltipContent nameKey="name" formatter={(value) => `${formatCurrency(value)} (${((value / totalCost) * 100).toFixed(0)}%)`} />}
+                />
+                <Pie
+                  data={applianceCostData}
+                  dataKey="value"
+                  nameKey="name"
+                  innerRadius={60}
+                  strokeWidth={5}
+                  label={({ percent }) => `${(percent * 100).toFixed(0)}%`}
+                  labelLine={false}
+                >
+                  {applianceCostData.map((entry, index) => (
+                    <Cell
+                      key={`cell-${index}`}
+                      fill={`hsl(var(--chart-${(index % 5) + 1}))`}
+                    />
+                  ))}
+                  <Label
+                    content={({ viewBox }) => {
+                      if (viewBox && "cx" in viewBox && "cy" in viewBox) {
+                        return (
+                          <text
+                            x={viewBox.cx}
+                            y={viewBox.cy}
+                            textAnchor="middle"
+                            dominantBaseline="middle"
+                          >
+                            <tspan
+                              x={viewBox.cx}
+                              y={viewBox.cy}
+                              className="fill-foreground text-3xl font-bold"
+                            >
+                              {formatCurrency(totalCost)}
+                            </tspan>
+                            <tspan
+                              x={viewBox.cx}
+                              y={(viewBox.cy || 0) + 24}
+                              className="fill-muted-foreground"
+                            >
+                              Total
+                            </tspan>
+                          </text>
+                        );
+                      }
+                    }}
                   />
-                  <Pie
-                      data={applianceCostData}
-                      dataKey="value"
-                      nameKey="name"
-                      innerRadius={60}
-                      strokeWidth={5}
-                      label={({ percent }) => `${(percent * 100).toFixed(0)}%`}
-                      labelLine={false}
-                  >
-                      {applianceCostData.map((entry, index) => (
-                      <Cell
-                          key={`cell-${index}`}
-                          fill={`hsl(var(--chart-${(index % 5) + 1}))`}
-                      />
-                      ))}
-                      <Label
-                        content={({ viewBox }) => {
-                            if (viewBox && "cx" in viewBox && "cy" in viewBox) {
-                                return (
-                                <text
-                                    x={viewBox.cx}
-                                    y={viewBox.cy}
-                                    textAnchor="middle"
-                                    dominantBaseline="middle"
-                                >
-                                    <tspan
-                                    x={viewBox.cx}
-                                    y={viewBox.cy}
-                                    className="fill-foreground text-3xl font-bold"
-                                    >
-                                    {formatCurrency(totalCost)}
-                                    </tspan>
-                                    <tspan
-                                    x={viewBox.cx}
-                                    y={(viewBox.cy || 0) + 24}
-                                    className="fill-muted-foreground"
-                                    >
-                                    Total
-                                    </tspan>
-                                </text>
-                                );
-                            }
-                        }}
-                        />
-                  </Pie>
-                </PieChart>
-            </ChartContainer>
-             ) : (
+                </Pie>
+              </PieChart>
+            </CardContent>
+            <CardFooter className="flex-col gap-2 text-sm pt-4">
+              <ChartLegend
+                content={<ChartLegendContent nameKey="name" />}
+                className="flex items-center justify-center"
+              />
+            </CardFooter>
+          </Card>
+        </ChartContainer>
+      ) : (
+        <Card>
+            <CardHeader>
+                <CardTitle className="flex items-center gap-2">
+                    <PieChartIcon className="h-6 w-6"/>
+                    Consumo por Eletrodoméstico
+                </CardTitle>
+                <CardDescription>
+                    Custo percentual de cada eletrodoméstico.
+                </CardDescription>
+            </CardHeader>
+            <CardContent className="flex-1 flex items-center justify-center">
                 <div className="h-full min-h-[250px] flex items-center justify-center text-muted-foreground text-center">
                     <p>Adicione um eletrodoméstico para ver o gráfico.</p>
                 </div>
-             )}
-        </CardContent>
-        {applianceCostData.length > 0 && (
-             <CardFooter className="flex-col gap-2 text-sm">
-                <ChartLegend
-                    content={<ChartLegendContent nameKey="name" />}
-                    className="flex items-center justify-center"
-                />
-            </CardFooter>
-        )}
-      </Card>
+            </CardContent>
+        </Card>
+      )}
     </div>
   );
 }
