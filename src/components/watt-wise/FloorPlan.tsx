@@ -16,7 +16,7 @@ import {
 } from "lucide-react";
 
 import type { Room, Appliance, ApplianceIcon } from "@/types";
-import type { WattWiseActions } from "@/hooks/use-watt-wise";
+import type { WattWiseActions, WattWiseCalculations } from "@/hooks/use-watt-wise";
 import { Button } from "@/components/ui/button";
 import {
   Card,
@@ -44,6 +44,7 @@ interface FloorPlanProps {
   rooms: Room[];
   appliances: Appliance[];
   actions: WattWiseActions;
+  calculations: WattWiseCalculations;
 }
 
 interface ApplianceState {
@@ -64,7 +65,7 @@ const applianceIcons: Record<
   plug: Plug,
 };
 
-export function FloorPlan({ rooms, appliances, actions }: FloorPlanProps) {
+export function FloorPlan({ rooms, appliances, actions, calculations }: FloorPlanProps) {
   const [isRoomDialogOpen, setIsRoomDialogOpen] = useState(false);
   const [applianceState, setApplianceState] = useState<ApplianceState>({
     isOpen: false,
@@ -92,6 +93,13 @@ export function FloorPlan({ rooms, appliances, actions }: FloorPlanProps) {
     }
     closeApplianceDialog();
   };
+
+  const getApplianceCost = (applianceId: string) => {
+    const applianceCost = calculations.costByAppliance.find(
+      (app) => app.id === applianceId
+    );
+    return applianceCost ? applianceCost.cost : 0;
+  }
 
   return (
     <>
@@ -143,6 +151,7 @@ export function FloorPlan({ rooms, appliances, actions }: FloorPlanProps) {
                     {roomAppliances.length > 0 ? (
                       roomAppliances.map((app) => {
                         const Icon = applianceIcons[app.icon];
+                        const cost = getApplianceCost(app.id);
                         return (
                           <div
                             key={app.id}
@@ -153,7 +162,7 @@ export function FloorPlan({ rooms, appliances, actions }: FloorPlanProps) {
                               <div>
                                 <span className="font-medium">{app.name}</span>
                                 <div className="text-xs text-muted-foreground">
-                                  {app.power}W &middot; {app.dailyHours}h/dia
+                                  {app.power}W &middot; {app.dailyHours}h/dia &middot; R$ {cost.toFixed(2)}
                                 </div>
                               </div>
                             </div>

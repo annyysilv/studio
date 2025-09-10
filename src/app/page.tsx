@@ -68,6 +68,7 @@ export default function Home() {
               rooms={rooms}
               appliances={appliances}
               actions={actions}
+              calculations={calculations}
             />
           </div>
         </main>
