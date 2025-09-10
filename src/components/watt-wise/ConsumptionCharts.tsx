@@ -1,6 +1,6 @@
 "use client";
 
-import { Pie, PieChart, ResponsiveContainer, Tooltip, Cell, Legend } from "recharts";
+import { Pie, PieChart, ResponsiveContainer, Tooltip, Cell } from "recharts";
 import {
   Bar,
   BarChart,
@@ -38,11 +38,7 @@ export function ConsumptionCharts({ calculations }: ConsumptionChartsProps) {
 
   const formatCurrency = (value: number) => `R$${value.toFixed(2)}`;
 
-  const pieData = calculations.costByAppliance.filter(app => app.cost > 0).map((item, index) => ({
-    name: item.name,
-    cost: item.cost,
-    fill: `hsl(var(--chart-${(index % 5) + 1}))`,
-  }));
+  const pieData = calculations.costByAppliance.filter(app => app.cost > 0);
 
   const chartConfig = {
     cost: {
@@ -75,6 +71,7 @@ export function ConsumptionCharts({ calculations }: ConsumptionChartsProps) {
                     cursor={{ fill: "hsl(var(--muted))" }}
                     content={<ChartTooltipContent 
                       formatter={(value) => formatCurrency(value as number)}
+                      nameKey="name"
                     />}
                   />
                   <Pie
@@ -83,7 +80,7 @@ export function ConsumptionCharts({ calculations }: ConsumptionChartsProps) {
                     nameKey="name"
                     cx="50%"
                     cy="50%"
-                    outerRadius={90}
+                    outerRadius={100}
                     labelLine={false}
                     label={({
                       cx,
@@ -112,14 +109,13 @@ export function ConsumptionCharts({ calculations }: ConsumptionChartsProps) {
                       );
                     }}
                   >
-                    {pieData.map((entry) => (
+                    {chartData.map((entry) => (
                       <Cell
                         key={`cell-${entry.name}`}
                         fill={entry.fill}
                       />
                     ))}
                   </Pie>
-                  <Legend />
                 </PieChart>
               </ResponsiveContainer>
             </ChartContainer>
