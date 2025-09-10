@@ -107,10 +107,6 @@ export function ConsumptionCharts({ calculations }: ConsumptionChartsProps) {
                       <Cell key={`cell-${index}`} fill={applianceChartConfig[entry.name]?.color} />
                     ))}
                 </Pie>
-                <ChartLegend
-                  content={<ChartLegendContent nameKey="name" />}
-                  className="-translate-y-4"
-                />
               </PieChart>
             </ChartContainer>
           ) : (
@@ -120,6 +116,14 @@ export function ConsumptionCharts({ calculations }: ConsumptionChartsProps) {
             </div>
           )}
         </CardContent>
+         {pieData.length > 0 && (
+          <CardFooter className="flex-col gap-2 text-sm">
+            <ChartLegend
+              content={<ChartLegendContent nameKey="name" />}
+              className="flex items-center"
+            />
+          </CardFooter>
+        )}
       </Card>
       <Card>
         <CardHeader>
