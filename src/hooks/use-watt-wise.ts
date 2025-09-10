@@ -6,6 +6,10 @@ import { useToast } from "@/hooks/use-toast";
 
 const LOCAL_STORAGE_KEY = "wattwise-state";
 
+// Helper to generate a simple ID on the client-side
+const generateId = () => Math.random().toString(36).substring(2, 15);
+
+
 export interface WattWiseActions {
   addRoom: (name: string) => void;
   deleteRoom: (id: string) => void;
@@ -76,7 +80,7 @@ export function useWattWise() {
   }, [rooms, appliances, tariff, loading, toast]);
 
   const addRoom = useCallback((name: string) => {
-    const newRoom: Room = { id: crypto.randomUUID(), name };
+    const newRoom: Room = { id: generateId(), name };
     setRooms((prev) => [...prev, newRoom]);
     toast({ title: "Cômodo adicionado", description: `"${name}" foi criado.` });
   }, [toast]);
@@ -92,7 +96,7 @@ export function useWattWise() {
     (roomId: string, appliance: Omit<Appliance, "id" | "roomId">) => {
       const newAppliance: Appliance = {
         ...appliance,
-        id: crypto.randomUUID(),
+        id: generateId(),
         roomId,
       };
       setAppliances((prev) => [...prev, newAppliance]);
