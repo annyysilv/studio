@@ -17,10 +17,7 @@ import {
 } from "@/components/ui/card";
 import {
   ChartContainer,
-  ChartTooltip,
   ChartTooltipContent,
-  ChartLegend,
-  ChartLegendContent,
 } from "@/components/ui/chart";
 import type { WattWiseCalculations } from "@/hooks/use-watt-wise";
 import { useMemo } from "react";
@@ -35,15 +32,15 @@ export function ConsumptionCharts({ calculations }: ConsumptionChartsProps) {
     return calculations.costByRoom.map((item) => ({
       name: item.name,
       cost: item.cost,
-    }));
+    })).sort((a, b) => b.cost - a.cost);
   }, [calculations.costByRoom]);
 
-  const roomChartConfig = useMemo(() => {
+  const chartConfig = useMemo(() => {
     const config: any = {};
-    roomCostData.forEach((item, index) => {
+    roomCostData.forEach((item) => {
         config[item.name] = {
             label: item.name,
-            color: `hsl(var(--chart-${(index % 5) + 1}))`,
+            color: `hsl(var(--chart-1))`,
         };
     });
     return config;
@@ -64,30 +61,28 @@ export function ConsumptionCharts({ calculations }: ConsumptionChartsProps) {
           </CardDescription>
         </CardHeader>
         <CardContent>
-           <ChartContainer config={roomChartConfig} className="h-[300px] w-full">
+           <ChartContainer config={chartConfig} className="h-[300px] w-full">
               <BarChart
                 data={roomCostData}
-                layout="vertical"
                 margin={{ top: 5, right: 10, left: -10, bottom: 5 }}
                 accessibilityLayer
               >
-                <CartesianGrid strokeDasharray="3 3" horizontal={false} />
-                <YAxis
+                <CartesianGrid strokeDasharray="3 3" vertical={false} />
+                <XAxis
                   dataKey="name"
                   type="category"
                   tickLine={false}
                   axisLine={false}
                   tickMargin={8}
                 />
-                <XAxis type="number" tickFormatter={formatCurrency} />
+                <YAxis type="number" tickFormatter={formatCurrency} />
                 <Tooltip
                   cursor={{ fill: "hsl(var(--muted))" }}
                   content={<ChartTooltipContent formatter={formatCurrency} />}
                 />
-                <ChartLegend content={<ChartLegendContent />} />
-                <Bar dataKey="cost" layout="vertical" radius={4}>
+                <Bar dataKey="cost" radius={4} fill="var(--color-cost)">
                    {roomCostData.map((entry, index) => (
-                      <cell key={`cell-${index}`} fill={roomChartConfig[entry.name]?.color} />
+                      <cell key={`cell-${index}`} fill={`hsl(var(--chart-${(index % 5) + 1}))`} />
                     ))}
                 </Bar>
               </BarChart>
