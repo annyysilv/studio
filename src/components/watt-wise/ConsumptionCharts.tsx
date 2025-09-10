@@ -94,7 +94,7 @@ export function ConsumptionCharts({ calculations }: ConsumptionChartsProps) {
               <PieChart>
                 <ChartTooltip
                   cursor={false}
-                  content={<ChartTooltipContent hideLabel formatter={(value) => formatCurrency(value as number)} />}
+                  content={<ChartTooltipContent hideLabel formatter={(value) => formatCurrency(value as number)} nameKey="name" />}
                 />
                 <Pie
                   data={pieData}
@@ -135,25 +135,24 @@ export function ConsumptionCharts({ calculations }: ConsumptionChartsProps) {
            <ChartContainer config={roomChartConfig} className="h-[300px] w-full">
               <BarChart
                 data={roomCostData}
-                layout="vertical"
+                layout="horizontal"
                 margin={{ top: 5, right: 10, left: -10, bottom: 5 }}
                 accessibilityLayer
               >
-                <CartesianGrid strokeDasharray="3 3" horizontal={false} />
-                <YAxis
+                <CartesianGrid strokeDasharray="3 3" vertical={false} />
+                <XAxis
                   dataKey="name"
                   type="category"
                   tickLine={false}
                   axisLine={false}
                   tickMargin={8}
-                  width={80}
                 />
-                <XAxis type="number" tickFormatter={formatCurrency} />
+                <YAxis type="number" tickFormatter={formatCurrency} />
                 <ChartTooltip
                   cursor={{ fill: "hsl(var(--muted))" }}
                   content={<ChartTooltipContent formatter={formatCurrency} />}
                 />
-                <Bar dataKey="cost" layout="vertical" radius={4}>
+                <Bar dataKey="cost" layout="horizontal" radius={4}>
                    {roomCostData.map((entry) => (
                       <Cell key={`cell-${entry.name}`} fill={roomChartConfig[entry.name]?.color} />
                     ))}
