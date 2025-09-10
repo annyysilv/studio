@@ -1,6 +1,6 @@
 "use client";
 
-import { Pie, PieChart, Cell, ResponsiveContainer } from "recharts";
+import { Pie, PieChart, Cell } from "recharts";
 import {
   Bar,
   BarChart,
@@ -94,7 +94,7 @@ export function ConsumptionCharts({ calculations }: ConsumptionChartsProps) {
               <PieChart>
                 <ChartTooltip
                   cursor={false}
-                  content={<ChartTooltipContent hideLabel formatter={formatCurrency} />}
+                  content={<ChartTooltipContent hideLabel formatter={formatCurrency} nameKey="name" />}
                 />
                 <Pie
                   data={pieData}
@@ -104,7 +104,7 @@ export function ConsumptionCharts({ calculations }: ConsumptionChartsProps) {
                   strokeWidth={5}
                 >
                     {pieData.map((entry) => (
-                      <Cell key={entry.name} fill={applianceChartConfig[entry.name]?.color} />
+                      <Cell key={`cell-${entry.name}`} fill={applianceChartConfig[entry.name]?.color} />
                     ))}
                 </Pie>
               </PieChart>
@@ -159,7 +159,7 @@ export function ConsumptionCharts({ calculations }: ConsumptionChartsProps) {
                 />
                 <Bar dataKey="cost" layout="vertical" radius={4}>
                    {roomCostData.map((entry) => (
-                      <Cell key={entry.name} fill={roomChartConfig[entry.name]?.color} />
+                      <Cell key={`cell-${entry.name}`} fill={roomChartConfig[entry.name]?.color} />
                     ))}
                 </Bar>
               </BarChart>
