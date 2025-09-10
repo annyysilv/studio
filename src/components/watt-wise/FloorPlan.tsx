@@ -148,9 +148,14 @@ export function FloorPlan({ rooms, appliances, actions }: FloorPlanProps) {
                             key={app.id}
                             className="flex items-center justify-between text-sm p-2 rounded-md bg-background"
                           >
-                            <div className="flex items-center gap-2">
+                            <div className="flex items-center gap-3">
                               <Icon className="h-5 w-5 text-primary" />
-                              <span>{app.name}</span>
+                              <div>
+                                <span className="font-medium">{app.name}</span>
+                                <div className="text-xs text-muted-foreground">
+                                  {app.power}W &middot; {app.dailyHours}h/dia
+                                </div>
+                              </div>
                             </div>
                             <div className="flex items-center gap-1">
                               <Button
