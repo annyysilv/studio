@@ -14,7 +14,7 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
-import { Wallet } from "lucide-react";
+import { Wallet, Zap } from "lucide-react";
 
 export default function Home() {
   const {
@@ -48,22 +48,41 @@ export default function Home() {
                 calculations={calculations}
                 appliances={appliances}
               />
-              <Card>
-                <CardHeader>
-                   <CardTitle className="flex items-center gap-2">
-                    <Wallet className="h-6 w-6" />
-                    Custo Mensal Total
-                  </CardTitle>
-                  <CardDescription>
-                    O custo total estimado com base no seu consumo.
-                  </CardDescription>
-                </CardHeader>
-                <CardContent className="flex items-center justify-center p-6">
-                  <div className="text-5xl font-bold text-primary">
-                    R$ {calculations.totalMonthlyCost.toFixed(2)}
-                  </div>
-                </CardContent>
-              </Card>
+              <div className="grid grid-cols-2 gap-8">
+                <Card>
+                  <CardHeader>
+                    <CardTitle className="flex items-center gap-2">
+                      <Wallet className="h-6 w-6" />
+                      Custo Mensal
+                    </CardTitle>
+                    <CardDescription>
+                      Custo total estimado.
+                    </CardDescription>
+                  </CardHeader>
+                  <CardContent className="flex items-center justify-center p-6">
+                    <div className="text-5xl font-bold text-primary">
+                      R$ {calculations.totalMonthlyCost.toFixed(2)}
+                    </div>
+                  </CardContent>
+                </Card>
+                <Card>
+                  <CardHeader>
+                    <CardTitle className="flex items-center gap-2">
+                      <Zap className="h-6 w-6" />
+                      Consumo Total
+                    </CardTitle>
+                    <CardDescription>
+                      Consumo total em kWh.
+                    </CardDescription>
+                  </CardHeader>
+                  <CardContent className="flex items-center justify-center p-6">
+                    <div className="text-5xl font-bold text-primary">
+                      {calculations.totalMonthlyKwh.toFixed(1)}{" "}
+                      <span className="text-2xl text-muted-foreground">kWh</span>
+                    </div>
+                  </CardContent>
+                </Card>
+              </div>
             </div>
 
             <Dashboard calculations={calculations} />

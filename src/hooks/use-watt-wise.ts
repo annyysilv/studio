@@ -7,7 +7,12 @@ import { useToast } from "@/hooks/use-toast";
 const LOCAL_STORAGE_KEY = "wattwise-state";
 
 // Helper to generate a simple ID on the client-side
-const generateId = () => Math.random().toString(36).substring(2, 15);
+const generateId = () => {
+    if (typeof window !== 'undefined') {
+        return Math.random().toString(36).substring(2, 15);
+    }
+    return '';
+}
 
 
 export interface WattWiseActions {
@@ -27,6 +32,7 @@ export interface WattWiseActions {
 
 export interface WattWiseCalculations {
   totalMonthlyCost: number;
+  totalMonthlyKwh: number;
   costByRoom: { id: string; name: string; cost: number }[];
   costByAppliance: { id:string; name: string; cost: number }[];
 }
@@ -40,16 +46,19 @@ export function useWattWise() {
 
   useEffect(() => {
     try {
-      const storedState = localStorage.getItem(LOCAL_STORAGE_KEY);
-      if (storedState) {
-        const {
-          rooms: loadedRooms,
-          appliances: loadedAppliances,
-          tariff: loadedTariff,
-        } = JSON.parse(storedState);
-        setRooms(loadedRooms || []);
-        setAppliances(loadedAppliances || []);
-        setTariff(loadedTariff || 0.75);
+      // Only run on client
+      if (typeof window !== 'undefined') {
+        const storedState = localStorage.getItem(LOCAL_STORAGE_KEY);
+        if (storedState) {
+          const {
+            rooms: loadedRooms,
+            appliances: loadedAppliances,
+            tariff: loadedTariff,
+          } = JSON.parse(storedState);
+          setRooms(loadedRooms || []);
+          setAppliances(loadedAppliances || []);
+          setTariff(loadedTariff || 0.75);
+        }
       }
     } catch (error) {
       console.error("Falha ao carregar o estado do localStorage", error);
@@ -64,11 +73,12 @@ export function useWattWise() {
   }, [toast]);
 
   useEffect(() => {
-    if (!loading) {
+    // Only run on client and after initial loading
+    if (!loading && typeof window !== 'undefined') {
       try {
         const stateToSave = JSON.stringify({ rooms, appliances, tariff });
         localStorage.setItem(LOCAL_STORAGE_KEY, stateToSave);
-      } catch (error) {
+      } catch (error)        {
         console.error("Falha ao salvar o estado no localStorage", error);
         toast({
           title: "Não foi possível salvar os dados",
@@ -126,16 +136,23 @@ export function useWattWise() {
   }, [appliances, toast]);
 
   const calculations = useMemo<WattWiseCalculations>(() => {
-    const costByAppliance = appliances.map((app) => {
-      const monthlyKwh = (app.power * app.dailyHours * 30) / 1000;
-      const cost = monthlyKwh * tariff;
-      return { id: app.id, name: app.name, cost };
+    const applianceKwh = appliances.map((app) => {
+        const monthlyKwh = (app.power * app.dailyHours * 30) / 1000;
+        return { id: app.id, name: app.name, monthlyKwh };
     });
 
-    const totalMonthlyCost = costByAppliance.reduce(
-      (sum, app) => sum + app.cost,
+    const costByAppliance = applianceKwh.map(app => ({
+      id: app.id,
+      name: app.name,
+      cost: app.monthlyKwh * tariff
+    }));
+
+    const totalMonthlyKwh = applianceKwh.reduce(
+      (sum, app) => sum + app.monthlyKwh,
       0
     );
+
+    const totalMonthlyCost = totalMonthlyKwh * tariff;
 
     const costByRoom = rooms.map((room) => {
       const roomCost = appliances
@@ -147,7 +164,7 @@ export function useWattWise() {
       return { id: room.id, name: room.name, cost: roomCost };
     });
 
-    return { totalMonthlyCost, costByRoom, costByAppliance };
+    return { totalMonthlyCost, totalMonthlyKwh, costByRoom, costByAppliance };
   }, [appliances, rooms, tariff]);
 
   const actions: WattWiseActions = useMemo(() => ({
