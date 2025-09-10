@@ -83,10 +83,6 @@ export function ConsumptionCharts({ calculations }: ConsumptionChartsProps) {
                       )}
                     />}
                   />
-                   <ChartLegend
-                    content={<ChartLegendContent nameKey="name" />}
-                    className="flex-wrap"
-                  />
                   <Pie
                     data={pieData}
                     dataKey="cost"
@@ -103,6 +99,10 @@ export function ConsumptionCharts({ calculations }: ConsumptionChartsProps) {
                       />
                     ))}
                   </Pie>
+                   <ChartLegend
+                    content={<ChartLegendContent nameKey="name" />}
+                    className="-translate-y-2 flex-wrap"
+                  />
                 </PieChart>
               </ResponsiveContainer>
             </ChartContainer>
