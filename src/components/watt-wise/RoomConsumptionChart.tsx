@@ -1,6 +1,6 @@
 "use client";
 
-import { Bar, BarChart, XAxis, YAxis, Tooltip, ResponsiveContainer } from "recharts";
+import { Pie, PieChart, Tooltip, ResponsiveContainer, Cell } from "recharts";
 import { ChartContainer, ChartTooltipContent } from "@/components/ui/chart";
 
 interface RoomConsumptionChartProps {
@@ -15,41 +15,56 @@ export function RoomConsumptionChart({ data }: RoomConsumptionChartProps) {
   };
 
   const formatCurrency = (value: number) => `R$${value.toFixed(2)}`;
-  const formatLabel = (value: string) => {
-    // Truncate long labels for better display in a small chart
-    return value.length > 10 ? `${value.substring(0, 8)}...` : value;
-  }
 
   return (
-    <ChartContainer config={chartConfig} className="h-[60px] w-full p-0">
+    <ChartContainer config={chartConfig} className="h-[80px] w-full p-0">
       <ResponsiveContainer>
-        <BarChart
-          data={data}
-          layout="vertical"
-          margin={{ top: 0, right: 0, left: 0, bottom: 0 }}
-          accessibilityLayer
-        >
-          <XAxis type="number" hide />
-          <YAxis
-            dataKey="name"
-            type="category"
-            tickLine={false}
-            axisLine={false}
-            tickFormatter={formatLabel}
-            width={60}
-            tick={{ fontSize: 10, fill: "hsl(var(--muted-foreground))" }}
-          />
+        <PieChart>
           <Tooltip
             cursor={{ fill: "hsl(var(--muted))" }}
-            content={<ChartTooltipContent indicator="line" formatter={formatCurrency} />}
+            content={<ChartTooltipContent nameKey="name" formatter={(value, name) => `${name}: ${formatCurrency(value as number)}`} />}
           />
-          <Bar
+          <Pie
+            data={data}
             dataKey="cost"
-            fill="hsl(var(--primary))"
-            radius={2}
-            barSize={12}
-          />
-        </BarChart>
+            nameKey="name"
+            cx="50%"
+            cy="50%"
+            outerRadius={40}
+            innerRadius={25}
+            paddingAngle={2}
+            labelLine={false}
+            label={({
+              cx,
+              cy,
+              midAngle,
+              innerRadius,
+              outerRadius,
+              percent,
+            }) => {
+              if (percent < 0.1) return null; // Don't render small labels
+              const radius = innerRadius + (outerRadius - innerRadius) * 0.5;
+              const x = cx + radius * Math.cos(-midAngle * (Math.PI / 180));
+              const y = cy + radius * Math.sin(-midAngle * (Math.PI / 180));
+              return (
+                <text
+                  x={x}
+                  y={y}
+                  fill="white"
+                  textAnchor="middle"
+                  dominantBaseline="central"
+                  className="text-[10px] font-bold"
+                >
+                  {`${(percent * 100).toFixed(0)}%`}
+                </text>
+              );
+            }}
+          >
+            {data.map((_, index) => (
+              <Cell key={`cell-${index}`} fill={`hsl(var(--chart-${(index % 5) + 1}))`} />
+            ))}
+          </Pie>
+        </PieChart>
       </ResponsiveContainer>
     </ChartContainer>
   );

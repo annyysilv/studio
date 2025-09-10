@@ -147,7 +147,7 @@ export function FloorPlan({ rooms, appliances, actions, calculations }: FloorPla
                         {roomConsumptionData.length > 0 ? (
                            <RoomConsumptionChart data={roomConsumptionData} />
                         ): (
-                          <div className="h-[60px] flex items-center justify-center text-xs text-muted-foreground">Adicione um aparelho</div>
+                          <div className="h-[80px] flex items-center justify-center text-xs text-muted-foreground">Adicione um aparelho</div>
                         )}
                       </div>
                     </div>
