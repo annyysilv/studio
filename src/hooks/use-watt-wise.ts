@@ -9,7 +9,8 @@ const LOCAL_STORAGE_KEY = "wattwise-state";
 // Helper to generate a simple ID on the client-side
 const generateId = () => {
     if (typeof window !== 'undefined') {
-        return Math.random().toString(36).substring(2, 15);
+        // Use a more robust way to generate a unique enough ID for client-side state
+        return `${Date.now().toString(36)}-${Math.random().toString(36).substring(2, 9)}`;
     }
     return '';
 }
