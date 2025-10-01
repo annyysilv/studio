@@ -14,6 +14,17 @@ const generateId = () => {
     return '';
 }
 
+const getDefaultRooms = (): Room[] => [
+    { id: generateId(), name: "Quarto 1" },
+    { id: generateId(), name: "Quarto 2" },
+    { id: generateId(), name: "Quarto 3" },
+    { id: generateId(), name: "Banheiro" },
+    { id: generateId(), name: "Sala" },
+    { id: generateId(), name: "Cozinha Interna" },
+    { id: generateId(), name: "Área de Lazer" },
+    { id: generateId(), name: "Quintal" },
+];
+
 
 export interface WattWiseActions {
   addRoom: (name: string) => void;
@@ -62,6 +73,9 @@ export function useWattWise() {
           setRooms(loadedRooms || []);
           setAppliances(loadedAppliances || []);
           setTariff(loadedTariff || 0.75);
+        } else {
+            // If no stored state, set up the default professional floor plan
+            setRooms(getDefaultRooms());
         }
       }
     } catch (error) {
