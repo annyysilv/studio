@@ -15,6 +15,7 @@ import {
   CardTitle,
 } from "@/components/ui/card";
 import { Wallet, Zap } from "lucide-react";
+import { EnergySavingTips } from "@/components/watt-wise/EnergySavingTips";
 
 export default function Home() {
   const {
@@ -93,6 +94,8 @@ export default function Home() {
               actions={actions}
               calculations={calculations}
             />
+
+            <EnergySavingTips />
           </div>
         </main>
       </div>
